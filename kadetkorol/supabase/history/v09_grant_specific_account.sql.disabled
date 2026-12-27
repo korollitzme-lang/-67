@@ -1,0 +1,14 @@
+-- Выполнять только в SQL Editor владельца проекта, после регистрации своего xerruzz.
+-- Права привязаны к UUID существующего аккаунта, не к тексту логина.
+begin;
+do $$
+declare target uuid;
+begin
+  select id into strict target from auth.users where email='xerruzz@players.example.com';
+  insert into ka_private.admins(uid) values(target) on conflict do nothing;
+exception when no_data_found then
+  raise exception 'Аккаунт xerruzz ещё не зарегистрирован. Зарегистрируй его в игре и повтори запрос.';
+end;
+$$;
+commit;
+select u.id, split_part(u.email,'@',1) as admin_login from ka_private.admins a join auth.users u on u.id=a.uid where u.email='xerruzz@players.example.com';

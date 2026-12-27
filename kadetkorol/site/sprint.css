@@ -1,0 +1,29 @@
+#blitz{grid-column:1/-1;min-height:180px!important;position:relative;overflow:hidden;background:radial-gradient(circle at 80% 60%,#255e75,transparent 55%),linear-gradient(115deg,#11273f,#102035)!important;border-color:#50cbbd!important;padding:26px!important}
+#blitz .bolt{position:absolute;right:9%;top:50%;transform:translateY(-50%) rotate(9deg);font:bold 182px Georgia;color:#78ffdc38}
+#blitz em,#rush header b{color:#74f6d9!important}
+#rush{color:#f5f8ff;background:radial-gradient(ellipse at top,#23405b,#0d192c 75%);width:min(510px,94vw);max-height:92dvh;border:1px solid #547792;border-radius:26px;padding:20px;box-sizing:border-box;font:16px system-ui;text-align:center}
+#rush::backdrop{background:#030918d9;backdrop-filter:blur(8px)}
+#rush header,#rush .hud,.quick{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#rush header{letter-spacing:3px}
+#rush main{margin:0;padding:0;width:100%;background:none}
+#rush h2{font:700 clamp(18px,4vw,24px) system-ui;margin:14px auto;color:#fff}
+#rush strong,#rush #pts{color:#ffdc8c}
+#rush p{color:#cedbed;line-height:1.55}
+#rush button,.kk .quick button{background:#1b324d;color:#eef6ff;font:600 15px system-ui;cursor:pointer;border:1px solid #426280;border-radius:13px;padding:12px;white-space:normal}
+#rush button:hover:enabled,.kk .quick button:hover{border-color:#82ffe2}
+#rush header button{font-size:23px;padding:2px 11px}
+#rush .go{display:block;width:100%;background:#83f3d9;color:#092331;margin:21px 0 10px;padding:16px}
+#rush .medal{font:80px Georgia;color:#ffda8a;text-shadow:0 0 45px #ffbc50aa}
+#rush #strap{height:clamp(95px,23dvh,185px);width:100%;object-fit:contain;margin-top:12px}
+#rush #variants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rush #variants button{padding:9px 5px;min-height:65px;overflow-wrap:anywhere;opacity:1;font-size:clamp(13px,3vw,16px)}
+#rush .meter{background:#31415b;border-radius:10px;overflow:hidden;margin:12px 0;height:6px}
+#rush .meter div{height:100%;background:linear-gradient(90deg,#ffcd77,#5ef6c6)}
+#rush #tip{min-height:39px;margin-top:12px;color:#ffdd97}
+#rush .good{background:#11695b;border-color:#67f5bd}
+#rush .bad{background:#752d42;border-color:#ff8190}
+#adminPanel .kk-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kk .quick{margin:12px 0}
+.kk .quick button{font-size:13px;padding:9px;flex:auto}
+@media(max-width:550px){#adminPanel .kk-tabs button{font-size:12px;padding:8px 2px;gap:3px}#adminPanel .kk-tabs svg{display:none}#rush{padding:14px}}
+@media(min-width:681px){#battleLobby{grid-template-columns:repeat(2,minmax(0,1fr))}}

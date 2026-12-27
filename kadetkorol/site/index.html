@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кадет Король · Игры и Royal Pass</title>
+<meta name="description" content="Сыграй в «Погоны на скорость» на сайте KadetKorol. Находи погоны по названиям воинских званий Сухопутных войск и ВМФ. Тренируйся и соревнуйся в игре «Флаги мира».">
+<meta name="theme-color" content="#0b2031">
+<link rel="canonical" href="https://kadetkorol.netlify.app/">
+<meta property="og:url" content="https://kadetkorol.netlify.app/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KadetKorol">
+<meta property="og:title" content="Кадет Король · Игры и Royal Pass">
+<meta property="og:description" content="Отличишь капитана от старшего лейтенанта? Проверь себя в игре на время по погонам Сухопутных войск и ВМФ.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "url": "https://kadetkorol.netlify.app/",
+  "name": "KadetKorol",
+  "alternateName": [
+    "Kadet Korol",
+    "Король Артур"
+  ],
+  "inLanguage": "ru"
+}
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#344638,#101710);color:#fff;font-family:Arial,sans-serif}
+main{max-width:1220px;margin:auto;padding:25px 15px 65px;text-align:center}
+h1{color:#e8cc80;letter-spacing:2px;font-size:clamp(22px,4vw,36px);margin-bottom:5px}.subtitle,#record,#modeStatus{color:#a9b5a4}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:25px 0 15px}.stats div{padding:12px 4px;border:1px solid #53634d;border-radius:12px;background:#222f23;color:#a9b5a4}.stats b{display:block;margin-top:8px;font-size:clamp(17px,3vw,25px);color:#e8cc80}
+.track{height:7px;background:#111911;border-radius:10px;overflow:hidden;margin-bottom:20px}#bar{height:100%;width:0;background:#e8cc80;transition:width .3s}
+#question{font-size:clamp(22px,4vw,34px);font-weight:bold;color:#ffe4a0;padding:20px 10px;border:1px solid #65745c;border-radius:12px;background:#263426}
+#message{min-height:55px;padding:15px 0}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:12px}
+.rank{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;color:#e8cc80;font:inherit;background:#202c20;border:2px solid #465540;border-radius:12px;padding:8px 4px;cursor:pointer;transition:.18s}
+.rank img{display:block;width:100%;max-width:105px;height:clamp(144px,18vw,225px);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.rank:hover:not(:disabled){transform:translateY(-3px);border-color:#e8cc80;background:#394b35}.rank:disabled{cursor:default}
+.rank.correct{border-color:#51ed79;background:#194626;box-shadow:0 0 16px #51ed7970}.rank.wrong{border-color:#ff4545;background:#632525}.rank.hint{border-color:#ffe34d;background:#655b16;animation:pulse .6s infinite alternate}
+@keyframes pulse{from{box-shadow:0 0 5px #ffe34d}to{box-shadow:0 0 20px #ffe34d}}
+#start{margin-top:25px;padding:16px 35px;border:0;border-radius:10px;background:#dfc37a;color:#172117;font-size:18px;font-weight:bold;cursor:pointer}
+#result{padding:20px;margin-top:20px;background:#263426;border:1px solid #dfc37a;border-radius:15px;line-height:1.8}
+.watermark{position:fixed;bottom:15px;right:20px;padding:10px 20px;font-family:Georgia,serif;font-size:clamp(14px,2.5vw,22px);font-weight:bold;letter-spacing:1.5px;color:#ffd700;background:rgba(0,0,0,.65);border:1px solid #d4af37;border-radius:12px;backdrop-filter:blur(8px);text-shadow:0 0 10px #d4af37;box-shadow:0 0 12px #d4af3733;pointer-events:none;user-select:none;z-index:9999;animation:royalGlow 2.5s ease-in-out infinite alternate}@keyframes royalGlow{from{box-shadow:0 0 6px #d4af3733}to{box-shadow:0 0 18px #d4af3777}}
+@media(prefers-reduced-motion:reduce){.watermark{animation:none}}
+@media(min-width:900px){#board{grid-template-columns:repeat(10,1fr)}}
+@media(max-width:500px){#board{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rank img{height:clamp(125px,36vw,180px)}.rank-name{font-size:10px;min-height:42px}}
+.rank-name{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;font-size:clamp(10px,1.3vw,12px);font-weight:bold;line-height:1.2;overflow-wrap:anywhere;visibility:hidden;padding:6px 1px 0}.rank.revealed .rank-name{visibility:visible}.rank.wrong .rank-name{color:#ffd2d2}.rank.correct .rank-name{color:#a7f9bb}.rank.hint .rank-name{color:#fff3a2}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:25px 0 0}.actions #start{margin:0}#study{padding:14px 23px;border:1px solid #dfc37a;border-radius:10px;background:#263426;color:#ffe4a0;font-size:16px;font-weight:bold;cursor:pointer}#study:disabled{opacity:.42;cursor:not-allowed}#study:not(:disabled):hover{background:#46543b}#study[aria-pressed=true]{background:#dfc37a;color:#172117}#study-info{color:#cbb77d;font-size:14px}main{padding-bottom:95px}#start.stop{background:#a82d32;color:#fff}#start.stop:hover{background:#c43d43}
+.leaderboard{margin:28px auto 0;max-width:840px;background:#202c20;border:1px solid #53634d;border-radius:16px;padding:18px 12px}.leaderboard h2{color:#e8cc80;margin:0 0 10px}.leaderboard table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(12px,2.4vw,16px)}.leaderboard th,.leaderboard td{padding:10px 4px;border-bottom:1px solid #465540;overflow-wrap:anywhere}.leaderboard th{color:#cbb77d}.leaderboard th:nth-child(1){width:10%}.leaderboard th:nth-child(2){width:28%}.leaderboard td:first-child{color:#e8cc80;font-weight:bold}.leaderboard tr:first-child td{color:#ffe4a0}.leaderboard small,#save-status{color:#a9b5a4}
+.record-form{margin:16px auto;max-width:390px}.record-form input{width:100%;border:1px solid #dfc37a;background:#172117;color:white;border-radius:8px;padding:12px;font:inherit}.record-form button{margin:8px 0;padding:12px 20px;background:#dfc37a;border:0;border-radius:8px;font-weight:bold;color:#172117;cursor:pointer}.record-form label{display:block;color:#ffe4a0;margin-bottom:8px}.record-form[hidden]{display:none}
+.sources{font-size:12px;color:#a9b5a4;margin-top:18px}.sources a{color:#dfc37a}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid #53634d;background:#1a241b;color:#d9e3d5;font-size:12px;margin-top:4px}
+.account{margin:18px auto;max-width:660px;background:#202c20;border:1px solid #53634d;border-radius:16px;padding:16px}.account h2{margin:0 0 10px;color:#e8cc80;font-size:20px}.account form{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.account input{min-width:0;flex:1 1 180px;background:#172117;border:1px solid #65745c;border-radius:8px;padding:12px;color:white;font:inherit}.account button{background:#dfc37a;border:0;border-radius:8px;padding:12px 20px;font-weight:bold;color:#172117;cursor:pointer}.account button:disabled{opacity:.5}.account #register{background:#3e513a;color:#ffe4a0;border:1px solid #dfc37a}.account p{margin:10px 0 0;color:#cbb77d;font-size:14px}[hidden]{display:none!important}#retry{background:#dfc37a;border:0;padding:10px 18px;border-radius:8px;cursor:pointer}
+.admin-panel{margin:18px auto;max-width:920px;background:#202c20;border:1px solid #dfc37a;border-radius:16px;padding:16px;text-align:left}.admin-panel h2{color:#e8cc80;margin:0 0 12px}.admin-panel button,#adminOpen{padding:9px 13px;border:1px solid #dfc37a;border-radius:8px;background:#344638;color:#ffe4a0;cursor:pointer;font-weight:bold}.admin-panel button:disabled{opacity:.5;cursor:default}.admin-panel .danger{background:#622d2d;border-color:#bf6666;color:white}.admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #465540;padding:12px 0}.admin-row small{color:#a9b5a4;display:block;margin-top:5px}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.admin-panel[hidden],#adminOpen[hidden]{display:none}
+
+.mode-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:760px;margin:22px auto 10px}.mode-tabs button{font:inherit;text-align:left;background:#202c20;color:#e8cc80;border:1px solid #53634d;border-radius:12px;padding:14px 18px;cursor:pointer}.mode-tabs button b{display:block;font-size:18px}.mode-tabs button small{display:block;color:#b9c9b5;margin-top:5px;line-height:1.35}.mode-tabs button[aria-pressed=true]{border:2px solid #e8cc80;background:#394b35;box-shadow:0 0 15px #e8cc8022}.mode-tabs #modeHard[aria-pressed=true]{background:#47372e;border-color:#e4aa80}.mode-tabs button:disabled{opacity:.72;cursor:default}.mode-caption{color:#cbb77d;font-size:14px;margin:12px auto;line-height:1.5}.seed{display:inline-block;font:12px monospace;background:#19261a;color:#cbb77d;border:1px solid #53634d;padding:5px 9px;border-radius:6px;vertical-align:middle}.profile-record{font-size:13px;color:#cbb77d;margin:8px 0 0}.leaderboard td:nth-child(2){overflow-wrap:anywhere}
+.admin-check{display:inline-flex;align-items:center;gap:4px;margin-left:5px;color:#8dc5ff;font-size:12px;font-weight:bold;vertical-align:middle;white-space:nowrap}.admin-check[hidden]{display:none}.admin-check svg{width:16px;height:16px;flex-shrink:0}.leaderboard .admin-check{margin:3px 0 0 5px}
+
+.main-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:760px;margin:24px auto 10px}.main-tabs button{font:inherit;font-weight:bold;padding:16px 10px;border:1px solid #53634d;border-radius:12px;background:#202c20;color:#e8cc80;cursor:pointer}.main-tabs button[aria-pressed=true]{background:#dfc37a;color:#172117;border-color:#dfc37a}
+
+/* Зимнее праздничное оформление */
+:root{
+  --winter-ice:#dff5ff;
+  --winter-blue:#9bd8f2;
+  --winter-deep:#101d2b;
+  --winter-panel:#1b2d3d;
+  --winter-line:#49677c;
+  --winter-gold:#f5d58a;
+}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(113,181,218,.35),transparent 48%),
+    radial-gradient(ellipse at 85% 12%,rgba(35,91,126,.32),transparent 34%),
+    linear-gradient(155deg,#172c3d 0%,#0d1927 58%,#101e2b 100%);
+  background-attachment:fixed;
+}
+body::before,body::after{
+  content:"";
+  position:fixed;
+  inset:-15vh 0 0;
+  pointer-events:none;
+  z-index:20;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px,#fff 98%,transparent),
+    radial-gradient(3px 3px at 90px 140px,#e8f8ff 98%,transparent),
+    radial-gradient(1.5px 1.5px at 160px 80px,#fff 98%,transparent),
+    radial-gradient(2px 2px at 230px 190px,#dff5ff 98%,transparent),
+    radial-gradient(3px 3px at 310px 45px,#fff 98%,transparent);
+  background-size:360px 240px;
+  opacity:.48;
+  animation:winterSnow 18s linear infinite;
+}
+body::after{
+  background-size:270px 190px;
+  opacity:.28;
+  filter:blur(1px);
+  animation:winterSnow 27s linear infinite reverse;
+}
+@keyframes winterSnow{
+  from{transform:translate3d(0,-8vh,0)}
+  to{transform:translate3d(35px,110vh,0)}
+}
+main{position:relative;z-index:1}
+.winter-season{
+  display:inline-block;
+  margin:2px auto 12px;
+  padding:7px 17px;
+  color:#e8f8ff;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:2px;
+  border:1px solid #8bc9e6a8;
+  border-radius:999px;
+  background:linear-gradient(120deg,#244c66dd,#193449dd);
+  box-shadow:0 0 22px #8bd8ff24,inset 0 0 12px #bdeaff12;
+}
+h1{
+  color:#f2f8ff;
+  text-shadow:0 2px 18px #83c9ed55;
+  letter-spacing:1.5px;
+}
+.subtitle,#record,#modeStatus{color:#c3d8e6}
+.stats div,.leaderboard,.account,.admin-panel,.equipment,
+.mode-tabs button,.main-tabs button,#question,#result{
+  background:linear-gradient(145deg,#20394b,#172b3b);
+  border-color:#54758b;
+}
+.stats div{color:#c3d8e6}
+.stats b,.leaderboard h2,.equipment h2,.equipment h3,
+.account h2,.admin-panel h2{color:#f5d58a}
+#bar{background:linear-gradient(90deg,#8bd5f4,#f5d58a)}
+.track{background:#0b1722}
+#question{color:#f1f8ff;border-color:#78a9c5}
+.rank{
+  color:#f5d58a;
+  background:linear-gradient(150deg,#29465a,#172c3d);
+  border-color:#55768c;
+}
+.rank:hover:not(:disabled){background:#35566c;border-color:#b9e8ff}
+.rank.correct{background:#194b45;border-color:#75e0bd}
+.rank.wrong{background:#632f3a;border-color:#ff8995}
+.rank.hint{background:#66551f;border-color:#ffe28a}
+#start,.record-form button,.account button,.admin-panel button,
+#adminOpen,#retry{
+  background:linear-gradient(120deg,#f6dfaa,#d9b96e);
+  color:#172737;
+}
+#study,.mode-tabs button,.main-tabs button,#study-info,
+.equipment .equip-reset,.equip-list button{
+  color:#e4f5ff;
+  border-color:#5b829c;
+}
+#study,.equip-list button{background:#20394b}
+.mode-tabs button[aria-pressed=true],#tabRanks[aria-pressed=true],
+#tabEquip[aria-pressed=true],#study[aria-pressed=true]{
+  background:linear-gradient(120deg,#f6dfaa,#d9b96e);
+  color:#172737;
+  border-color:#f6dfaa;
+}
+.mode-tabs button small,.leaderboard th,.leaderboard small,
+#save-status,.profile-record,.sources,.account p{color:#bfd2df}
+.badge{background:#1b3446;border-color:#638aa3;color:#e4f5ff}
+.record-form input,.account input,.equip-info{
+  background:#102333;border-color:#55758a;color:#f4fbff;
+}
+.equip-info{border-radius:14px}
+.hotspot{background:#122c3e;color:#e7f7ff;border-color:#c5eaff}
+.hotspot[aria-pressed=true]{background:#f2d58d;color:#172737}
+.watermark{
+  color:#e7f7ff;
+  background:rgba(13,30,44,.82);
+  border-color:#83c8e8;
+  text-shadow:0 0 10px #8edcff;
+  box-shadow:0 0 16px #75c9ed35;
+}
+@media(prefers-reduced-motion:reduce){
+  body::before,body::after{animation:none}
+}
+@media(max-width:500px){
+  .winter-season{font-size:10px;letter-spacing:1.4px}
+}
+
+
+/* Главное меню */
+.home-menu{
+  max-width:650px;margin:34px auto 50px;padding:26px 20px;
+  border:1px solid #6b9ab2;border-radius:22px;
+  background:linear-gradient(150deg,rgba(32,57,75,.96),rgba(15,31,46,.97));
+  box-shadow:0 18px 55px #020b1470,inset 0 1px #d9f4ff20;
+}
+.home-menu h2{margin:0 0 22px;color:#eaf8ff;font-size:20px;letter-spacing:3px}
+.mode-card{
+  width:100%;display:flex;align-items:center;gap:15px;text-align:left;
+  padding:18px;margin:12px 0;border-radius:16px;
+  border:1px solid #547d95;background:linear-gradient(120deg,#24445a,#1a3042);
+  color:#edf9ff;font:inherit;
+}
+.mode-card.active{cursor:pointer;box-shadow:0 8px 25px #0004;transition:.2s}
+.mode-card.active:hover{transform:translateY(-3px);border-color:#f5d58a}
+.mode-icon{font-size:30px;width:42px;text-align:center}
+.mode-copy{display:grid;gap:5px;flex:1}
+.mode-copy b{font-size:18px;letter-spacing:1px}
+.mode-copy small{color:#b9d4e4;font-size:13px}
+.mode-arrow{font-size:32px;color:#f5d58a}
+.mode-card.soon{opacity:.7;cursor:default;border-style:dashed}
+
+.soon-label{font-size:11px;letter-spacing:1px;color:#f5d58a;border:1px solid #a88d58;border-radius:20px;padding:6px 9px}
+.back-home{display:block;margin:4px auto 18px;padding:10px 16px;border:1px solid #75a6c1;border-radius:10px;background:#1c3548;color:#eaf8ff;font-weight:bold;cursor:pointer}
+#gameScreen[hidden],#mainMenu[hidden]{display:none!important}
+@media(max-width:500px){.home-menu{margin:24px 2px;padding:20px 14px}.mode-card{padding:15px 12px}}
+
+
+/* Royal winter visual refresh */
+:root{
+ --royal-night:#071522;--royal-blue:#102b40;--royal-ice:#c9efff;
+ --royal-gold:#f4d27b;--royal-gold2:#b98732;--royal-glass:rgba(15,38,56,.82);
+}
+*{box-sizing:border-box}
+body{
+ color:#edf8ff;
+ background:
+  radial-gradient(ellipse at 50% -18%,rgba(112,202,245,.34),transparent 48%),
+  radial-gradient(ellipse at 8% 35%,rgba(27,103,145,.22),transparent 35%),
+  radial-gradient(ellipse at 94% 60%,rgba(35,91,129,.2),transparent 32%),
+  linear-gradient(155deg,#102c40 0%,#071522 54%,#0a1c2b 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.22;
+ background-image:linear-gradient(115deg,transparent 0 48%,#bceaff10 49%,transparent 50%),
+ radial-gradient(circle at 15% 20%,#c9efff 0 1px,transparent 2px),
+ radial-gradient(circle at 80% 34%,#c9efff 0 1px,transparent 2px),
+ radial-gradient(circle at 45% 78%,#c9efff 0 1px,transparent 2px);
+ background-size:100% 100%,170px 170px,230px 230px,190px 190px;
+}
+main{position:relative;z-index:1;max-width:1120px;padding:18px clamp(12px,3vw,30px) 30px}
+.account{
+ position:relative;overflow:hidden;max-width:680px;margin:12px auto 28px!important;
+ padding:25px!important;border:1px solid rgba(244,210,123,.72)!important;border-radius:22px!important;
+ background:linear-gradient(145deg,rgba(26,59,80,.96),rgba(8,25,39,.96))!important;
+ box-shadow:0 22px 65px #020a12a8,0 0 35px #8bdcff16,inset 0 1px #fff3!important;
+}
+.account:before{
+ content:"♛";position:absolute;right:18px;top:-18px;font:110px Georgia,serif;
+ color:#f4d27b;opacity:.055;pointer-events:none;
+}
+.account h2{
+ font-size:clamp(17px,3vw,23px)!important;letter-spacing:2px;color:#ffe4a0!important;
+ text-align:center;margin:0 0 18px!important;text-shadow:0 2px 15px #f4d27b40;
+}
+.account form{display:grid!important;grid-template-columns:1fr 1fr;gap:11px!important}
+.account input{
+ width:100%;min-height:48px;flex:auto!important;border-radius:12px!important;
+ border:1px solid #6c9bb4!important;background:#081c2b!important;
+ box-shadow:inset 0 2px 8px #0005;color:#f4fbff!important;padding:13px 15px!important;
+}
+.account input:focus{outline:2px solid #f4d27b;outline-offset:1px}
+.account button{
+ min-height:46px;border-radius:12px!important;letter-spacing:1px;
+ background:linear-gradient(135deg,#ffe9a8,#c99a45)!important;color:#182b39!important;
+ box-shadow:0 5px 16px #0005,inset 0 1px #fff9;font-weight:900!important;
+ transition:transform .18s,filter .18s;
+}
+.account button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.account #register{background:linear-gradient(135deg,#294e67,#17364d)!important;color:#f9e3a8!important;border:1px solid #d5b568!important}
+.account p{color:#bcd5e4!important;text-align:center;line-height:1.5}
+#authUser{text-align:center}
+.home-menu{
+ position:relative;max-width:760px;margin:30px auto 28px!important;padding:clamp(22px,4vw,36px)!important;
+ border:1px solid #82b8d2!important;border-radius:26px!important;
+ background:linear-gradient(145deg,rgba(25,57,78,.94),rgba(8,25,40,.97))!important;
+ box-shadow:0 25px 70px #020a12a6,inset 0 1px #e6f8ff24!important;
+}
+.home-menu:before,.home-menu:after{
+ content:"✦";position:absolute;color:#f4d27b;font-size:23px;opacity:.8;
+}
+.home-menu:before{top:15px;left:20px}.home-menu:after{right:20px;bottom:15px}
+.home-menu h2{
+ text-align:center;color:#eaf8ff!important;font-size:clamp(19px,3vw,25px)!important;
+ letter-spacing:4px;margin:0 0 25px!important;text-shadow:0 0 20px #9bdfff55;
+}
+.mode-card{
+ min-height:100px!important;padding:20px 22px!important;margin:15px 0!important;
+ border-radius:18px!important;border:1px solid #7baec8!important;
+ background:linear-gradient(110deg,#244c67,#142f45 65%,#10273a)!important;
+ box-shadow:0 10px 24px #020b1670,inset 0 1px #fff2!important;
+}
+.mode-card.active:hover{transform:translateY(-4px) scale(1.012)!important;border-color:#ffe4a0!important;box-shadow:0 16px 35px #020b1690,0 0 24px #8bdcff28!important}
+.mode-icon{font-size:38px!important;filter:drop-shadow(0 3px 7px #0008)}
+.mode-copy b{font-size:clamp(18px,3vw,22px)!important;letter-spacing:2px}
+.mode-copy small{font-size:13px!important;color:#c3dfef!important}
+.mode-arrow{font-size:40px!important;color:#ffe2a0!important}
+.mode-card.soon{background:linear-gradient(110deg,#1b3447,#12283a)!important;border-color:#55758a!important}
+.soon-label{color:#ffe2a0!important;border-color:#b99654!important;background:#f4d27b12}
+.royal-footer{
+ display:flex;align-items:center;justify-content:center;gap:13px;
+ margin:35px auto 18px;padding:12px 10px;
+ color:#f7d982;font:900 clamp(19px,4vw,30px) Georgia,serif;
+ letter-spacing:clamp(3px,1vw,7px);text-align:center;
+ text-shadow:0 0 7px #f3cf70,0 0 22px #c38b2b88,0 3px 2px #000;
+}
+.royal-footer .footer-crown{font-size:35px;color:#ffe7a0;text-shadow:0 0 15px #e5b94c}
+.royal-footer i{font-style:normal;color:#c8edff;font-size:20px}
+.back-home{border-radius:12px!important;background:linear-gradient(120deg,#28516b,#153349)!important;border:1px solid #8cc7e5!important;box-shadow:0 6px 18px #0005}
+#gameScreen{animation:screenIn .35s ease-out}
+@keyframes screenIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stats div,.leaderboard,.admin-panel,#question,#result{
+ border-radius:16px!important;border-color:#547e98!important;
+ background:linear-gradient(145deg,#1d3b51,#10283a)!important;
+ box-shadow:0 9px 24px #020b1670,inset 0 1px #fff2;
+}
+.stats b{color:#ffe2a0!important}
+#question{color:#f4fbff!important;border:1px solid #86bad4!important}
+.rank{
+ border-radius:13px!important;border:1px solid #668da5!important;
+ background:linear-gradient(145deg,#23465e,#132d42)!important;
+ box-shadow:0 6px 16px #0005!important;
+}
+.rank:hover:not(:disabled){transform:translateY(-2px);border-color:#ffe2a0!important}
+#start,#retry,.record-form button{
+ border-radius:13px!important;background:linear-gradient(135deg,#ffe9aa,#c89a45)!important;
+ color:#152b3b!important;box-shadow:0 8px 22px #0006,inset 0 1px #fff9;
+}
+.mode-tabs button{border-radius:12px!important}
+.leaderboard h2,.admin-panel h2{color:#ffe2a0!important}
+@media(max-width:560px){
+ .account{padding:18px!important}
+ .account form{grid-template-columns:1fr!important}
+ .mode-card{min-height:86px!important;padding:16px!important}
+ .mode-icon{font-size:31px!important}
+}
+@media(prefers-reduced-motion:reduce){#gameScreen{animation:none}.mode-card.active{transition:none}}
+
+/* Отдельный экран авторизации и отдельное меню режимов */
+.winter-season{display:none}
+body.logged-in .winter-season{display:block}
+body:not(.logged-in) .royal-footer{display:none}
+.auth-page{min-height:calc(100vh - 100px);display:flex;align-items:center;justify-content:center;padding:22px 0 42px}
+.auth-page[hidden],#accountBar[hidden],#mainMenu[hidden]{display:none!important}
+.auth-page .account{width:min(100%,560px);margin:0 auto!important;padding:clamp(24px,5vw,42px)!important}
+.auth-crown{font:64px Georgia,serif;text-align:center;color:#f4d27b;text-shadow:0 0 24px #f4d27b66;margin:-8px 0 8px}
+.auth-page .account h2{font-size:clamp(21px,4vw,27px)!important;margin-bottom:24px!important}
+.auth-page .account form{grid-template-columns:1fr!important;gap:13px!important}
+.auth-page .account input{min-height:54px!important;font-size:16px!important}
+.auth-page .account button{min-height:52px!important;font-size:14px!important}
+.auth-page .account #register{grid-row:4}
+.auth-page .account p{margin-top:18px}
+.account-bar{max-width:760px;margin:12px auto 4px;padding:0 4px}
+#authUser{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border:1px solid #6b9ab2;border-radius:14px;background:linear-gradient(120deg,#19394f,#0d2435);box-shadow:0 8px 22px #0004}
+#authUser[hidden]{display:none!important}
+#authUser b{color:#ffe2a0}
+#authUser p{margin:5px 0 0;color:#b9d4e4;font-size:12px}
+.account-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.account-actions button{border:1px solid #a88d58;border-radius:9px;padding:9px 12px;background:#d9b96f;color:#172b38;font-weight:800;cursor:pointer}
+#logout{background:#1b3b50!important;color:#f5e1ae!important;border:1px solid #8bb6ce!important}
+#authStatus:empty{display:none}
+@media(max-width:560px){#authUser{align-items:flex-start;flex-direction:column}.account-actions{width:100%}.account-actions button{flex:1}.auth-page{min-height:calc(100vh - 80px)}}
+
+
+
+
+
+
+.battle-panel{max-width:980px;margin:12px auto 38px;color:#eaf6ff}.battle-heading{text-align:center;padding:18px 10px 24px}.battle-kicker{font:11px monospace;letter-spacing:3px;color:#e7ca83}.battle-heading h2{font-size:clamp(28px,5vw,42px);letter-spacing:3px;color:#f5d58a;margin:8px 0}.battle-heading p{color:#a9c5d5;margin:0}.battle-lobby{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.battle-mode{min-height:150px;border:1px solid #45677b;border-radius:16px;background:linear-gradient(145deg,#19374b,#102432);color:#eaf6ff;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 12px 30px #0003}.battle-mode:hover{border-color:#f5d58a;transform:translateY(-2px)}.battle-mode span{font-size:30px}.battle-mode b{color:#f5d58a;letter-spacing:1px}.battle-mode small{color:#a9c5d5;text-align:center;line-height:1.4}.battle-friend-controls,.battle-invite,.battle-status{grid-column:1/-1;border:1px solid #355469;border-radius:13px;padding:15px;background:#102432}.battle-friend-controls{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}.battle-friend-controls button,.battle-invite button,.battle-exit{border:1px solid #f5d58a;border-radius:9px;padding:12px 16px;background:#e4c57f;color:#172b38;font-weight:800;cursor:pointer}.battle-join{display:flex;gap:8px}.battle-join input,.battle-invite input{min-width:0;border:1px solid #45677b;border-radius:9px;background:#091a27;color:#fff;padding:11px}.battle-status{text-align:center;color:#b9d0dc;line-height:1.5}.battle-invite{display:grid;grid-template-columns:1fr;gap:8px}.battle-invite span{color:#f5d58a;font-size:12px;letter-spacing:1px}.battle-arena{max-width:760px;margin:auto}.battle-scoreboard{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:14px;border:1px solid #355469;border-radius:14px;background:#102432}.battle-scoreboard>div:not(.battle-vs){display:flex;flex-direction:column;gap:5px}.battle-scoreboard>div:last-child{text-align:right}.battle-scoreboard small{color:#90b5c8;font-size:10px;letter-spacing:1.5px}.battle-scoreboard b{color:#f5d58a;overflow-wrap:anywhere}.battle-scoreboard span{font-size:12px;color:#c1d4de}.battle-vs{font-weight:900;color:#f5d58a}.battle-timer{text-align:center;font:700 28px monospace;color:#f5d58a;padding:15px}.battle-progress{height:7px;border-radius:10px;background:#203d50;overflow:hidden;margin-bottom:16px}.battle-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#e4c57f,#fff0bd);transition:width .2s}.battle-question-card{padding:22px;border:1px solid #45677b;border-radius:16px;background:linear-gradient(145deg,#19374b,#0d202d);text-align:center}.battle-question-label{font:11px monospace;letter-spacing:2px;color:#91b6ca}.battle-question-card img{display:block;width:min(100%,290px);height:125px;object-fit:contain;margin:14px auto;filter:drop-shadow(0 8px 10px #0005)}.battle-question-card>p{color:#d8e6ed}.battle-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.battle-options button{min-height:52px;padding:10px;border:1px solid #49697b;border-radius:10px;background:#102432;color:#eaf6ff;font-weight:700;cursor:pointer}.battle-options button:hover:not(:disabled){border-color:#f5d58a;background:#254457}.battle-options button:disabled{opacity:.65;cursor:default}.battle-options button.correct{border-color:#82d8a4;background:#173d35}.battle-options button.wrong{border-color:#f18a8a;background:#4a252b}.battle-result{margin:16px 0;padding:20px;text-align:center;border:1px solid #f5d58a;border-radius:14px;background:#182e3d;color:#f5d58a;font-size:18px}.battle-exit{display:block;margin:16px auto 0;background:#253f50;color:#eaf6ff;border-color:#58758a}.battle-panel button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:680px){.battle-lobby{grid-template-columns:1fr}.battle-mode{min-height:105px}.battle-options{grid-template-columns:1fr}.battle-question-card{padding:15px}.battle-friend-controls{align-items:stretch;flex-direction:column}.battle-join{width:100%}.battle-join input{flex:1;width:100%}.battle-scoreboard{gap:7px;padding:10px}.battle-scoreboard b{font-size:13px}}
+
+
+/* V19: выбор рода войск */
+.branch-select{max-width:980px;margin:28px auto 42px;padding:clamp(18px,4vw,34px);border:1px solid #b99552;border-radius:28px;background:radial-gradient(ellipse at 50% 0%,#263d55,#091522 70%);box-shadow:0 24px 70px #0009,inset 0 1px #fff3;animation:branchIn .55s ease both}
+.branch-select[hidden]{display:none!important}.branch-heading{text-align:center;margin-bottom:24px}.branch-heading>span{font-size:42px;color:#f5d58a;text-shadow:0 0 22px #eac66b}.branch-heading p{letter-spacing:4px;color:#c5d6e4;font-size:11px}.branch-heading h2{font-size:clamp(25px,5vw,38px);letter-spacing:4px;color:#f5d58a;margin:8px}.branch-heading small{color:#b4c9d8}
+.branch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.branch-card{position:relative;overflow:hidden;min-height:290px;padding:22px 18px;border-radius:22px;border:1px solid #c4a15f;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:transform .25s,box-shadow .25s}
+.branch-card:hover{transform:translateY(-5px);box-shadow:0 18px 45px #0008}.army-branch{background:linear-gradient(150deg,#39452f,#121d18 75%)}.navy-branch{background:linear-gradient(150deg,#17466b,#071522 75%);border-color:#79bce8}
+.branch-art{width:128px;height:112px;border-radius:18px;border:1px solid #d6b66e;background:linear-gradient(145deg,#172b25,#080f12);display:grid;place-items:center;position:relative;box-shadow:inset 0 0 24px #d6b66e22,0 12px 30px #0007}.navy-branch .branch-art{background:linear-gradient(145deg,#173b59,#071522);border-color:#9bd8f6}.branch-art span{font-size:54px;color:#f5d58a;text-shadow:0 3px 12px #000}.branch-art b{position:absolute;top:8px;right:13px;color:#f7d88e;font-size:20px}.branch-art i{position:absolute;bottom:3px;color:#f7d88e;font-style:normal;font-size:22px}
+.branch-card strong{font-size:clamp(16px,2.8vw,22px);letter-spacing:1.5px;color:#ffe2a0}.navy-branch strong{color:#c6eaff}.branch-card small{color:#d2dfdf;line-height:1.5;max-width:290px}.branch-card em{font-style:normal;font-size:11px;letter-spacing:1.5px;color:#f5d58a;margin-top:8px}.navy-branch em{color:#a9ddff}
+.change-branch{display:block;margin:-12px auto 18px;padding:9px 14px;border:1px solid #7198b0;border-radius:20px;background:#10283b;color:#d9efff;cursor:pointer;font-weight:bold;letter-spacing:1px}
+@keyframes branchIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:620px){.branch-grid{grid-template-columns:1fr}.branch-card{min-height:240px}.branch-select{margin:18px 2px;padding:18px 13px}}
+
+body.navy-active{background:radial-gradient(ellipse at top,#153c5a,#06121e 72%);--royal-gold:#bfe7ff}
+body.navy-active .winter-season{color:#bfe7ff}
+body.navy-active h1,body.navy-active #question{color:#c8eaff}
+body.navy-active .home-menu{border-color:#6eafd4!important;background:linear-gradient(145deg,#123650,#071725)!important}
+body.navy-active .mode-card{background:linear-gradient(135deg,#174766,#0a2031);border-color:#4c91ba}
+body.navy-active .mode-card b{color:#c7eaff}
+body.navy-active #question{background:#12344b;border-color:#5c9fc6}
+body.navy-active .stats div{background:#102b40;border-color:#376987}
+
+/* V22. Public introduction and one self-contained sample question. */
+#authPage{
+ display:grid;grid-template-columns:minmax(0,1.14fr) minmax(345px,.93fr);
+ grid-template-areas:"intro login" "sample login";align-items:center;align-content:center;
+ gap:26px clamp(36px,6.4vw,86px);min-height:calc(100vh - 48px);min-height:calc(100svh - 48px);
+ text-align:left;padding:30px 0;max-width:1020px;margin:0 auto
+}
+#authPage[hidden]{display:none!important}
+#authPage .intro{grid-area:intro;align-self:end}
+#authPage .account{grid-area:login;min-width:0;max-width:430px;width:100%;padding:clamp(23px,3.2vw,38px)!important}
+#authPage .account h2{font-size:clamp(21px,2.4vw,27px)!important;letter-spacing:.1px;text-align:left;margin-bottom:12px!important;color:#fff4d5!important;line-height:1.24}
+#authPage .account p{text-align:left}
+#authPage .account .login-lead{font-size:15px;line-height:1.5;margin:0 0 23px}
+#authPage .account:before{top:-11px;right:10px;font-size:86px}
+#authPage .account input,#authPage .account button{font-family:Arial,sans-serif}
+#authPage .account button{cursor:pointer;letter-spacing:.3px;font-size:16px!important}
+#authPage .account input::placeholder{color:#a7bfd1;opacity:1}
+#authPage .account button:focus-visible,#authPage summary:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#authPage .account button:disabled{cursor:wait}
+#authPage .account #authStatus:empty{display:none}
+#authPage .account #authStatus{overflow-wrap:anywhere}
+#authPage .brand-line{display:flex;align-items:center;gap:11px;color:#f2d18a;font-size:13px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+#authPage .brand-line span{font:31px/1 Georgia,serif;letter-spacing:0}
+#authPage h1{font-size:clamp(48px,5.25vw,68px);font-weight:800;line-height:1.01;margin:17px 0 20px;letter-spacing:-.045em;color:#f8fcff;text-shadow:none}
+#authPage h1 span{display:block;color:#ffdd91}
+#authPage .intro p{font-size:clamp(16px,1.49vw,18px);line-height:1.55;max-width:47ch;color:#d4e4ee;margin:0;text-wrap:pretty}
+#authPage .sample{grid-area:sample;align-self:start;margin:0;min-width:0;max-width:432px;width:100%;border:0;padding:0}
+#authPage .sample legend{display:block;font-weight:700;color:#f5fbff;font-size:19px;line-height:1.35;padding:0;margin:0 0 13px}
+#authPage .samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;position:relative}
+#authPage .samples input{position:absolute;block-size:1px;inline-size:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0}
+#authPage .samples label{
+ display:grid;place-items:center;min-height:128px;padding:13px 8px;cursor:pointer;touch-action:manipulation;
+ border:1px solid #537b96;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff17,0 5px 15px #0002;
+ background:radial-gradient(ellipse at 50% 32%,#29506a,#102a40);transition:transform .16s,border-color .16s
+}
+#authPage .samples img{height:clamp(102px,14.4vh,128px);width:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 5px 5px #020e1699);pointer-events:none}
+#authPage .samples input:focus-visible+label{outline:3px solid #fff;outline-offset:4px}
+#authPage .samples input:checked+label{border-color:#ffce7e;box-shadow:inset 0 0 0 1px #ffce7e;background:linear-gradient(150deg,#473f34,#152e42)}
+#authPage .samples #tryCaptain:checked+label{border-color:#8ce5b4;box-shadow:inset 0 0 0 1px #8ce5b4;background:linear-gradient(150deg,#175548,#102b36)}
+#authPage .sample-answer{grid-column:1/-1;color:#bad3e5;line-height:1.45;font-size:15px;min-height:2.9em}
+#authPage .sample-answer span{display:none}
+#authPage .sample-answer .try-first{display:block}
+#authPage .samples input:checked~.sample-answer .try-first{display:none}
+#trySenior:checked~.sample-answer .try-senior,#tryJunior:checked~.sample-answer .try-junior{display:block;color:#ffdc9b}
+#tryCaptain:checked~.sample-answer .try-captain{display:block;color:#a0f4c2}
+#authPage .account details{border-top:1px solid #436379;margin-top:22px;padding-top:18px;color:#d8eaff;font-size:14px;line-height:1.5}
+#authPage .account summary{cursor:pointer;font-weight:700;color:#d5e9f4}
+#authPage .account details p{margin:11px 0 0}
+#authPage noscript p{font-size:14px;color:#ffe4a0}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){#authPage .samples label:hover{border-color:#f8d78e;transform:translateY(-3px)}}
+@media (max-width:790px){
+ #authPage{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "login" "sample";gap:22px;padding:10px 0 18px;max-width:482px;align-content:center}
+ #authPage .intro p{max-width:none;line-height:1.45}
+ #authPage .account,#authPage .sample{max-width:none}
+ #authPage h1{font-size:clamp(28px,8.35vw,41px);margin:10px 0 11px;line-height:1.1}
+ #authPage h1 span{display:inline;white-space:nowrap}
+ #authPage .brand-line{font-size:11px;gap:8px}
+ #authPage .brand-line span{font-size:25px}
+ #authPage .account{padding:22px!important}
+ #authPage .account .login-lead{font-size:14px;margin-bottom:16px}
+ #authPage .account h2{margin-bottom:7px!important}
+ #authPage .account input,#authPage .account button{min-height:47px!important}
+ #authPage .account form{gap:10px!important}
+ #authPage .account details{padding-top:13px;margin-top:17px}
+ #authPage .sample legend{font-size:18px}
+ #authPage .samples img{height:106px}
+}
+@media(max-width:365px){#authPage .account{padding:18px!important}#authPage .intro p{font-size:15px}#authPage .samples{gap:8px}}
+#authPage .brand-line{flex-wrap:wrap;row-gap:5px}
+#authPage .brand-latin{color:#d1e8f7;text-transform:none;font-weight:600;letter-spacing:.02em;line-height:1.15;font-size:1.1em;border-left:1px solid #7998ad;padding-left:12px}
+@media (max-width:790px){#authPage .brand-latin{padding-left:9px}}
+
+#modeOrder{grid-column:1/-1} #board.order-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px} .order-board .rank{position:relative;min-width:0;cursor:grab} .order-board .rank img{pointer-events:none;max-width:100%;height:100px;object-fit:contain} .order-board .rank.selected{outline:3px solid #ffe4a0} .order-position{display:block;color:#ffe4a0;font-weight:bold} #orderDone{margin:15px auto;padding:14px 30px;background:#e8cc80;color:#202c20;border:0;border-radius:10px;font-weight:bold} #orderDone[hidden]{display:none}
+
+#modeOrder[hidden]{display:none!important}.order-active .mode-tabs,.order-active #study{display:none!important}.order-menu-card{position:relative;overflow:hidden}.order-menu-card:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffe4a022 50%,transparent 65%);transform:translateX(-110%);animation:royalSweep 5s infinite}.order-active #board .rank{transition:box-shadow .2s,background .2s,outline-color .2s;position:relative}.order-active #board .rank.selected{box-shadow:0 0 22px #ffd77788;animation:royalPulse .8s alternate infinite}.order-intro .rank{animation:royalEnter .55s both}.order-intro .rank:nth-child(3n){animation-delay:.12s}.order-intro .rank:nth-child(3n+1){animation-delay:.24s}.order-reveal .rank{animation:royalEnter .45s both}.order-reveal .rank.correct{box-shadow:inset 0 0 20px #48e49a55;border-color:#48e49a!important}.order-reveal .rank.wrong{box-shadow:inset 0 0 20px #ff626255;border-color:#ff6262!important}.order-active #orderDone:not([hidden]){display:block;box-shadow:0 0 25px #e8cc8055;transition:transform .2s}.order-active #orderDone:hover{transform:scale(1.04)}@keyframes royalSweep{0%,65%{transform:translateX(-110%)}100%{transform:translateX(110%)}}@keyframes royalEnter{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}@keyframes royalPulse{to{box-shadow:0 0 30px #ffd777bb}}@media(prefers-reduced-motion:reduce){.order-menu-card:after,.order-active #board .rank{animation:none!important;transition:none!important}}
+
+#board.order-board{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.order-board .rank{min-height:210px;padding:10px 6px}.order-board .rank img{width:100%;height:175px;max-width:100%;max-height:none;object-fit:contain}.order-position{font-size:16px;margin-bottom:6px}@media(max-width:600px){#board.order-board{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.order-board .rank{min-height:150px;padding:6px 3px}.order-board .rank img{height:125px}}
+#restartRanks{padding:14px 23px;border:1px solid #dfc37a;border-radius:10px;background:#263426;color:#ffe4a0;font-weight:800;cursor:pointer}#restartRanks[hidden]{display:none!important}
+</style>
+<style>
+.platform-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(12px,4vw,48px);background:#102638f5;border-bottom:1px solid #b89a56;backdrop-filter:blur(14px);box-shadow:0 6px 24px #0005}.platform-nav button,.platform-page button{cursor:pointer;border:1px solid #927849;border-radius:10px;padding:12px 16px;background:#19394f;color:#ffe1a0;font-weight:800}.platform-nav .platform-brand{border:0;background:none;font-size:clamp(14px,2vw,21px);white-space:nowrap}.platform-links{display:flex;gap:8px;flex-wrap:wrap}.platform-nav button:hover,.platform-page button:hover{background:#34516a;box-shadow:0 0 16px #e8c47755}.platform-page{text-align:center;max-width:760px;margin:12vh auto;padding:32px;border:1px solid #927849;border-radius:24px;background:linear-gradient(145deg,#19394f,#0d2435);animation:platformIn .5s ease both}.platform-crown{font:80px Georgia,serif;color:#f4d27b;text-align:center;text-shadow:0 0 32px #e8c47788;animation:platformGlow 3s ease-in-out infinite alternate}.platform-title{text-align:center;color:#ffe1a0;font-size:clamp(28px,5vw,48px);letter-spacing:.06em;margin:8px 0}.platform-sub{text-align:center;letter-spacing:.25em;color:#a8c6da}.platform-page[hidden]{display:none!important}.auth-page{min-height:calc(100vh - 100px)!important}.auth-page .account{animation:platformIn .55s ease both}.winter-season{display:none!important}@keyframes platformIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes platformGlow{to{text-shadow:0 0 48px #e8c477cc}}@media(max-width:600px){.platform-nav{flex-wrap:wrap;justify-content:center;padding:8px}.platform-links{justify-content:center}.platform-nav button{padding:8px 12px}.platform-page{margin:5vh auto}}@media(prefers-reduced-motion:reduce){.platform-page,.platform-crown,.auth-page .account{animation:none}}
+</style>
+<style>
+body{background:radial-gradient(ellipse at 50% 0%,#263d59 0%,#101d30 45%,#080f1c 100%)!important;background-attachment:fixed!important}.platform-nav{min-height:76px;background:#0a1424f5;box-shadow:0 12px 40px #0007}.platform-nav button{font-size:16px;padding:14px 24px;border-color:transparent}.platform-nav .nav-active{border-color:#d6b66a;background:#26344b;box-shadow:inset 0 -3px #d6b66a}.platform-page{max-width:1180px;width:calc(100% - 32px);margin:5vh auto;padding:clamp(24px,5vw,70px);box-sizing:border-box;background:radial-gradient(ellipse at top,#263e58,#101c30 75%);box-shadow:0 24px 80px #0006,inset 0 1px #e6c77d55}.platform-title{font-size:clamp(34px,7vw,80px);line-height:1.05}.platform-crown{font-size:clamp(90px,13vw,160px);line-height:1.1}.hero-kicker,.profile-heading p{letter-spacing:.25em;color:#e8c477;font-size:13px;font-weight:bold}.platform-page h1,.profile-heading h1{font-size:clamp(32px,5vw,58px);color:#ffe1a0;margin:12px 0 28px}.platform-page #homePlay{margin-top:24px;padding:20px 38px;background:linear-gradient(120deg,#a77b32,#f5d68b,#b38a44);color:#101827;font-size:18px}.game-catalog{display:grid;grid-template-columns:1.5fr 1fr;gap:24px;text-align:left}.catalog-card,.catalog-future{min-height:330px;border-radius:22px!important;padding:28px!important;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden}.catalog-card{background:linear-gradient(145deg,#294764,#111e32)!important;text-align:left;transition:transform .3s,box-shadow .3s}.catalog-card:hover{transform:translateY(-5px);box-shadow:0 18px 50px #e8c47733!important}.catalog-art{display:flex;justify-content:center;gap:20px;align-items:center;height:160px}.catalog-art img{height:150px;max-width:42%;filter:drop-shadow(0 10px 12px #0008);animation:float29 4s ease-in-out infinite}.catalog-art img:nth-child(2){animation-delay:-2s}.catalog-card strong{font-size:32px}.catalog-card small{font-size:15px;color:#c2d4e4}.catalog-card em{font-style:normal;color:#f5d68b;font-size:18px}.catalog-future{border:1px dashed #7e745c;color:#b9c9dc;background:#101b2c88;text-align:center;align-items:center}.catalog-future span,.profile-heading span{font-size:64px;color:#e8c477}.account-bar{max-width:1100px;margin:4vh auto;padding:24px}.profile-heading{text-align:center}.account-bar #authUser{padding:28px;border-radius:20px;background:#1a2c43;border:1px solid #ad9258}.account-bar .admin-panel{max-width:none;margin-top:24px;background:#142237;padding:24px}.auth-page .account{width:min(100%,760px);box-shadow:0 24px 80px #0008!important}.auth-page .account input,.auth-page .account button{min-height:60px!important}.branch-select,.home-menu{max-width:1100px!important}.mode-card{min-height:110px!important}@keyframes float29{50%{transform:translateY(-9px)}}@media(max-width:650px){.game-catalog{grid-template-columns:1fr}.catalog-future{min-height:150px}.platform-nav button{padding:10px 14px;font-size:14px}.account-bar{padding:12px}.platform-page{margin:20px auto}.catalog-card{min-height:290px}}@media(prefers-reduced-motion:reduce){.catalog-art img{animation:none}.catalog-card{transition:none}}
+</style>
+<style>.flag-art{font-size:clamp(38px,7vw,85px);text-align:center;animation:float29 4s infinite}#flagOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px auto;max-width:760px}#flagOptions button{min-height:110px;font-size:clamp(18px,3vw,30px);animation:platformIn .3s both}#flagOptions img,#flagQuestion img{width:min(100%,220px);height:120px;object-fit:contain;display:block;margin:auto}#xpProgress{width:100%;accent-color:#e8c477}#flagTop p{padding:10px;border-bottom:1px solid #92784955}</style><style>
+body{background:radial-gradient(ellipse at 50% 0,#223957 0,transparent 55%),#080f20!important;color:#eef3ff;font-family:system-ui,sans-serif}.platform-page{max-width:1280px!important}.platform-title{letter-spacing:.045em!important}.catalog-card{border-radius:26px!important;transition:transform .25s,box-shadow .25s!important}.catalog-card:hover{transform:translateY(-7px);box-shadow:0 20px 55px #0008,0 0 30px #d9b36b25!important}.flagHero{padding:34px 12px;text-align:left}.flagHero h1{font-size:clamp(38px,7vw,76px);margin:8px 0;color:#ffe1a0;letter-spacing:-.04em}.flagShell{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;text-align:left}.flagPanel{min-width:0;background:linear-gradient(145deg,#172b43,#0e192c);border:1px solid #63758a55;border-radius:24px;padding:clamp(16px,3vw,30px);box-shadow:0 18px 55px #0004}.flagPanel h2{color:#ffe1a0}.flagPanel p{color:#c6d3e6;line-height:1.55}.flagPanel button{border:1px solid #bca16b88;border-radius:14px;background:#233b56;color:#fff;padding:13px;font:inherit;font-weight:700;cursor:pointer;transition:transform .2s,background .2s}.flagPanel button:hover:not(:disabled){background:#355777;transform:translateY(-2px)}.flagPanel button:disabled{cursor:default}.flagModes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}.flagModes button{min-height:100px;font-size:21px;background:linear-gradient(145deg,#38577b,#1d304b)}.flagModes small{display:block;font-size:13px;font-weight:400;margin-top:8px}.flagPanel select{display:block;width:100%;margin:8px 0 14px;padding:12px;border-radius:10px;background:#101e32;color:white;border:1px solid #60748c}.flagPanel progress{width:100%;accent-color:#e8c477;height:12px}.flagPanel #flagOptions button{min-height:125px;overflow-wrap:anywhere;font-size:clamp(15px,2vw,22px)}.flagPanel #flagOptions img{height:clamp(65px,11vw,150px);width:100%;object-fit:contain}.flagPanel #flagQuestion img{height:160px;width:100%;object-fit:contain;margin:16px auto}.flagPanel .flagGood{background:#176447!important;border-color:#76efb0!important}.flagPanel .flagBad{background:#852f39!important;border-color:#ff8b99!important}.flagPanel table{width:100%;border-collapse:collapse;font-size:14px}.flagPanel th,.flagPanel td{padding:12px 5px;text-align:left;border-bottom:1px solid #ffffff15;overflow-wrap:anywhere}.flagPanel th{color:#e8c477}.flagPanel tr:first-child td{color:#ffe1a0}.flagPanel #flagFeedback{min-height:2em}.flagPanel #flagTop{margin-top:12px}.flagEmoji{font-size:65px;display:block;text-align:center}.flagPanel #flagExit{margin-top:14px}@media(max-width:850px){.flagShell{grid-template-columns:1fr}.flagHero{padding:18px 0}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style><link rel="stylesheet" href="season.css"><link rel="stylesheet" href="admin-v35.css?v=36"><link rel="stylesheet" href="sprint.css?v=36"><link rel="stylesheet" href="order.css?v=371"></head>
+<body>
+<nav class="platform-nav" aria-label="Разделы сайта"><button id="navHome" class="platform-brand">♛ КАДЕТ КОРОЛЬ</button><div class="platform-links"><button id="navModes">Игры</button><button id="navProfile">Профиль</button></div></nav><main>
+<section id="platformHome" class="platform-page" hidden><div class="platform-crown">♛</div><h1 class="platform-title">КАДЕТ КОРОЛЬ</h1><p class="hero-kicker">ИГРОВАЯ ПЛАТФОРМА</p><p>Тренируй память, проверяй знания и улучшай свои рекорды.</p><button id="homePlay">ОТКРЫТЬ ИГРЫ　→</button></section><section id="platformModes" class="platform-page" hidden><p class="hero-kicker">КАТАЛОГ</p><h1>Игры</h1><div class="game-catalog"><button id="modesPlay" class="catalog-card"><span class="catalog-art"><img src="assets/kapitan.svg" alt=""><img src="assets/navy_13.svg?v=362" alt=""></span><strong>ПОГОНЫ</strong><small>Сухопутные войска · ВМФ</small><small>Тренировка · Баттлы · По порядку · Рекорды</small><em>ИГРАТЬ　→</em></button><button id="flagsPlay" class="catalog-card"><span class="flag-art">🌍 🇯🇵 🇧🇷</span><strong>ФЛАГИ МИРА</strong><small>Угадай страну или флаг · 20 вопросов</small><em>ИГРАТЬ →</em></button></div></section>
+<div class="winter-season">❄ ЗИМНИЙ СЕЗОН · 2026 ❄</div>
+<div id="authPage" class="auth-page">
+<section class="account" aria-labelledby="entryTitle">
+ <div class="platform-crown">♛</div><h1 class="platform-title">КАДЕТ КОРОЛЬ</h1><p class="platform-sub">KADET KOROL</p><h2 id="entryTitle">Вход и регистрация</h2>
+ <p class="login-lead">Один аккаунт для всех игровых режимов.</p>
+ <div id="authGuest" data-nosnippet><form id="authForm"><input id="login" aria-label="Игровой логин" placeholder="Логин (латиница)" pattern="[A-Za-z0-9_\-]{3,24}" autocomplete="username" minlength="3" maxlength="24" required><input id="password" aria-label="Пароль" placeholder="Пароль (от 8 символов)" type="password" autocomplete="current-password" minlength="8" maxlength="128" required><button type="submit" id="loginBtn">Войти</button><button type="button" id="register">Создать аккаунт</button></form></div>
+ <p id="authStatus" aria-live="polite"></p>
+ <noscript><p>Для входа и игры на время включи JavaScript. </p></noscript>
+
+</section>
+</div>
+<section id="flagsPage" class="platform-page" hidden><div class="flagHero"><p class="hero-kicker">CADET KING / WORLD ARENA</p><h1>Флаги мира</h1><p>Открой мир. Проверь знания. Побей свой рекорд.</p></div><div class="flagShell"><main class="flagPanel"><div id="flagSetup"><h2>Выбери испытание</h2><label>Регион <select id="flagRegion"><option value="all">Весь мир</option><option value="EU">Европа</option><option value="AS">Азия</option><option value="AF">Африка</option><option value="NA">Северная Америка</option><option value="SA">Южная Америка</option><option value="OC">Океания</option></select></label><p id="regionNote" aria-live="polite"></p><div class="flagModes"><button id="flagByCountry">Найди флаг <small>Страна → изображение</small></button><button id="flagByImage">Назови страну <small>Изображение → страна</small></button></div><button id="flagPractice">Тренировка без рейтинга</button></div><p id="flagStats" aria-live="polite"></p><progress id="flagProgress" max="20" value="0"></progress><h2 id="flagQuestion"></h2><div id="flagOptions"></div><p id="flagFeedback" aria-live="polite"></p><button id="flagExit">← В каталог</button></main><aside class="flagPanel flagLeaderboard"><p class="hero-kicker">WORLD RANKING</p><h2>Таблица лидеров</h2><p>Лучшие результаты · баллы, затем время</p><button id="flagRefresh">↻ Обновить</button><div id="flagTop" aria-live="polite"></div></aside></div></section><section id="accountBar" class="account-bar" data-nosnippet hidden aria-label="Профиль игрока">
+  <div id="authUser" hidden>
+    <div class="kk-profile-main">
+      <div id="profileAvatar" class="kk-avatar big" aria-hidden="true"></div>
+      <div class="kk-id">
+        <small>ПРОФИЛЬ ИГРОКА</small>
+        <div><b id="userName"></b> <span id="userAdmin" class="admin-check" aria-label="Администратор" hidden></span></div>
+        <div id="customTitle" hidden></div>
+        <p id="personalRecord" class="profile-record"></p>
+      </div>
+    </div>
+    <div id="xpPanel">
+      <div class="kk-profile-line"><h2 id="xpLevel">Опыт</h2><strong id="myCoins"></strong></div>
+      <progress id="xpProgress" max="200" value="0" aria-label="Опыт на уровне"></progress>
+      <p id="xpText"></p><p id="passGrant" hidden></p>
+    </div>
+    <div class="account-actions"><button id="adminOpen" aria-expanded="false" aria-controls="adminPanel" hidden>Админ-панель</button><button id="logout">Выйти</button></div>
+  </div>
+  <section id="adminPanel" class="kk" hidden aria-labelledby="kkTitle"></section>
+</section>
+<section id="branchSelect" class="branch-select" hidden aria-label="Выбор рода войск">
+  <div class="branch-heading"><span>♛</span><p>ВЫБЕРИ СВОЙ ПУТЬ</p><h2>РОД ВОЙСК</h2><small>Выбери направление службы и начни карьеру</small></div>
+  <div class="branch-grid">
+    <button class="branch-card army-branch" id="chooseArmy" type="button"><div class="branch-art"><span>✦</span><b>★</b><i>⚔</i></div><strong>СУХОПУТНЫЕ ВОЙСКА</strong><small>Погоны, звания и баттлы сухопутной службы</small><em>ВЫБРАТЬ НАПРАВЛЕНИЕ　›</em></button>
+    <button class="branch-card navy-branch" id="chooseNavy" type="button"><div class="branch-art"><span>⚓</span><b>✦</b><i>〰</i></div><strong>ВОЕННО-МОРСКОЙ ФЛОТ</strong><small>Морские звания, якоря и флотская карьера</small><em>ВЫБРАТЬ НАПРАВЛЕНИЕ　›</em></button>
+  </div>
+</section>
+<section id="mainMenu" class="home-menu" aria-label="Главное меню" hidden>
+  <h2 id="branchMenuTitle">ГЛАВНОЕ МЕНЮ</h2><button id="changeBranch" class="change-branch" type="button">⚓ СМЕНИТЬ РОД ВОЙСК</button>
+  <button class="mode-card active" id="openRanks">
+    <span class="mode-icon">🎖️</span>
+    <span class="mode-copy"><b>ПОГОНЫ</b></span>
+    <span class="mode-arrow">›</span>
+  </button>
+  <button class="mode-card active" id="openBattles" type="button">
+    <span class="mode-icon">⚔️</span>
+    <span class="mode-copy"><b>БАТТЛЫ</b><small>С другом или случайным игроком</small></span>
+    <span class="mode-arrow">›</span>
+  </button>
+  <button class="mode-card active order-menu-card" id="openOrder" type="button"><span class="mode-icon">↕️</span><span class="mode-copy"><b>ПО ПОРЯДКУ</b><small>От младшего к старшему</small></span><span class="mode-arrow">›</span></button>
+<button id="orderTopMenu" type="button">🏆　По порядку · Таблица лидеров</button>
+</section>
+<footer class="royal-footer" aria-label="Король Артур">
+  <span class="footer-crown">♛</span>
+  <span>КАДЕТ КОРОЛЬ</span>
+  <i>❄</i>
+</footer>
+<div id="gameScreen" hidden data-nosnippet>
+  <button id="backHome" class="back-home" type="button">← ГЛАВНОЕ МЕНЮ</button>
+
+<p id="modeStatus" class="badge" hidden></p>
+<section id="ranksPanel" aria-label="Игра со званиями"><nav class="mode-tabs" aria-label="Выбор сложности">
+<button id="modeEasy" aria-pressed="true"><b>ЛЁГКИЙ</b><small>Случайные звания</small></button>
+<button id="modeOrder" hidden aria-pressed="false" type="button"></button>
+<button id="modeHard" aria-pressed="false"><b>СЛОЖНЫЙ</b><small>Перемешанное поле</small></button>
+</nav><div class="mode-caption"><span id="modeDescription"></span> <span id="seedLabel" class="seed" hidden></span></div><div class="stats">
+  <div>Баллы<b id="score">0</b></div>
+  <div>Время<b id="timer">00:00</b></div>
+  <div>Ошибки<b id="errors">0</b></div>
+  <div>Вопрос<b id="progress">0/20</b></div>
+</div>
+<div class="track"><div id="bar"></div></div>
+<div id="question">Нажми «Начать игру»</div>
+<div id="message" aria-live="polite">100 баллов с первой попытки, 50 со второй. Рейтинг: сначала баллы, при равенстве — меньшее время.</div>
+<div id="board"></div>
+<div id="result" hidden></div>
+<div class="actions">
+  <button id="start">НАЧАТЬ ИГРУ</button>
+  <button id="restartRanks" hidden>↻ НАЧАТЬ ЗАНОВО</button>
+  <button id="study" aria-pressed="false">📖 ИЗУЧИТЬ ЗВАНИЯ</button>
+</div>
+<p id="study-info" hidden></p>
+<p id="record" aria-live="polite"></p>
+<section class="leaderboard" aria-label="Таблица лидеров">
+  <h2 id="leaderTitle">♛ ТОП-10 · ЛЁГКИЙ</h2>
+  
+  <table>
+    <thead>
+      <tr><th>Место</th><th>Игрок</th><th>Баллы</th><th>Время</th><th>Ошибки</th></tr>
+    </thead>
+    <tbody id="leaders"></tbody>
+  </table>
+  <p><small>Больше баллов — выше место. При равных баллах выигрывает более быстрое прохождение. При полном равенстве баллов и времени учитываются ошибки. В рейтинге только реальные игроки. Синяя галочка означает подтверждённые права администратора. Общая база обновляется каждые 5 секунд. В гостевом режиме результаты не сохраняются.</small></p>
+</section>
+</section>
+<section id="battlePanel" class="battle-panel" hidden aria-label="Баттлы по погонам">
+  <div class="battle-heading"><span class="battle-kicker">КОРОЛЕВСКАЯ АРЕНА</span><h2>⚔ БАТТЛЫ</h2><p>Кто быстрее и без ошибок узнает все 20 погон?</p></div>
+  <div id="battleLobby" class="battle-lobby">
+    <button class="battle-mode" id="battleFriend"><span>👥</span><b>С ДРУГОМ</b><small>Создай комнату и отправь ссылку</small></button>
+    <button class="battle-mode" id="battleRandom"><span>🌐</span><b>СЛУЧАЙНЫЙ ИГРОК</b><small>Найти любого игрока онлайн</small></button>
+    <div id="battleFriendControls" class="battle-friend-controls" hidden>
+      <button id="battleCreate" type="button">СОЗДАТЬ КОМНАТУ</button>
+      <div class="battle-join"><input id="battleCodeInput" maxlength="8" placeholder="КОД КОМНАТЫ" aria-label="Код комнаты"><button id="battleJoin" type="button">ВОЙТИ</button></div>
+    </div>
+    <div id="battleStatus" class="battle-status" aria-live="polite">Выбери соперника, чтобы начать.</div>
+    <div id="battleInvite" class="battle-invite" hidden><span>Ссылка-приглашение</span><input id="battleInviteUrl" readonly><button id="battleCopy" type="button">КОПИРОВАТЬ ССЫЛКУ</button></div>
+  </div>
+  <div id="battleArena" class="battle-arena" hidden>
+    <div class="battle-scoreboard"><div><small>ТЫ</small><b id="battleMyName">Игрок</b><span id="battleMyProgress">0 / 20</span></div><div class="battle-vs">VS</div><div><small>СОПЕРНИК</small><b id="battleOpponentName">Ожидание…</b><span id="battleOpponentProgress">0 / 20</span></div></div>
+    <div class="battle-timer" id="battleTimer">00:00</div>
+    <div class="battle-progress"><i id="battleProgressBar"></i></div>
+    <div class="battle-question-card"><div class="battle-question-label">УГАДАЙ ПОГОН</div><img id="battleRankImage" alt="Погоны для распознавания"><p id="battleQuestionText">Выбери правильное звание</p><div id="battleOptions" class="battle-options"></div><p id="battleFeedback" aria-live="polite"></p></div>
+    <div id="battleResult" class="battle-result" hidden></div>
+    <button id="battleExit" class="battle-exit" type="button">ВЫЙТИ ИЗ БАТТЛА</button>
+  </div>
+</section>
+</div>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cloud.js?v=36"></script>
+<script>
+const armyRanks=[
+ {name:'Рядовой',img:'assets/ryadovoy.svg'},
+ {name:'Ефрейтор',img:'assets/efreitor.svg'},
+ {name:'Младший сержант',img:'assets/mladshii_serzhant.svg'},
+ {name:'Сержант',img:'assets/serzhant.svg'},
+ {name:'Старший сержант',img:'assets/starshii_serzhant.svg'},
+ {name:'Старшина',img:'assets/starshina.svg'},
+ {name:'Прапорщик',img:'assets/praporshchik.svg'},
+ {name:'Старший прапорщик',img:'assets/starshii_praporshchik.svg'},
+ {name:'Младший лейтенант',img:'assets/mladshii_leitenant.svg'},
+ {name:'Лейтенант',img:'assets/leitenant.svg'},
+ {name:'Старший лейтенант',img:'assets/starshii_leitenant.svg'},
+ {name:'Капитан',img:'assets/kapitan.svg'},
+ {name:'Майор',img:'assets/major.svg'},
+ {name:'Подполковник',img:'assets/podpolkovnik.svg'},
+ {name:'Полковник',img:'assets/polkovnik.svg'},
+ {name:'Генерал-майор',img:'assets/general_major.svg'},
+ {name:'Генерал-лейтенант',img:'assets/general_leitenant.svg'},
+ {name:'Генерал-полковник',img:'assets/general_polkovnik.svg'},
+ {name:'Генерал армии',img:'assets/general_armii.svg'},
+ {name:'Маршал Российской Федерации',img:'assets/marshal_rf.svg'}
+];
+let ranks=armyRanks;
+const navyRanks=[
+ {name:'Матрос',img:'assets/navy_01.svg?v=362'},
+ {name:'Старший матрос',img:'assets/navy_02.svg?v=362'},
+ {name:'Старшина 2-й статьи',img:'assets/navy_03.svg?v=362'},
+ {name:'Старшина 1-й статьи',img:'assets/navy_04.svg?v=362'},
+ {name:'Главный старшина',img:'assets/navy_05.svg?v=362'},
+ {name:'Главный корабельный старшина',img:'assets/navy_06.svg?v=362'},
+ {name:'Мичман',img:'assets/navy_07.svg?v=362'},
+ {name:'Старший мичман',img:'assets/navy_08.svg?v=362'},
+ {name:'Младший лейтенант',img:'assets/navy_09.svg?v=362'},
+ {name:'Лейтенант',img:'assets/navy_10.svg?v=362'},
+ {name:'Старший лейтенант',img:'assets/navy_11.svg?v=362'},
+ {name:'Капитан-лейтенант',img:'assets/navy_12.svg?v=362'},
+ {name:'Капитан 3-го ранга',img:'assets/navy_13.svg?v=362'},
+ {name:'Капитан 2-го ранга',img:'assets/navy_14.svg?v=362'},
+ {name:'Капитан 1-го ранга',img:'assets/navy_15.svg?v=362'},
+ {name:'Контр-адмирал',img:'assets/navy_16.svg?v=362'},
+ {name:'Вице-адмирал',img:'assets/navy_17.svg?v=362'},
+ {name:'Адмирал',img:'assets/navy_18.svg?v=362'},
+ {name:'Адмирал флота',img:'assets/navy_19.svg?v=362'}
+];
+let serviceBranch='army';
+const $=id=>document.getElementById(id);
+let user=null,roundId=null,answers=[],busy=false,onlineMode=false;
+let serverQuestions=null;
+let questions=[],current=0,score=0,errors=0,attempts=0,seconds=0,timer,nextTimer,startedAt,locked=true,playing=false,studying=false;
+let feedbackTimer,pending=null;const NAME_MS=800;
+let mode='easy',layoutSeed=null,layoutOrder=ranks.map((_,i)=>i),profile=null,recordEpoch=0,recordLoading=false;
+function adminCheck(){const el=document.createElement('span');el.className='admin-check';el.setAttribute('aria-label','Администратор');el.title='Подтверждённый администратор';el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#3097f3"/><path d="m7 12 3 3 7-7" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Админ';return el}
+function showAdminCheck(allowed){const el=$('userAdmin');el.textContent='';if(allowed)el.append(...adminCheck().childNodes);el.hidden=!allowed}
+function randomSeed(){return crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8,'0')}
+// Mulberry32: identical seed = identical layout across devices. IDs stay the original rank IDs.
+function seededOrder(seed){let state=parseInt(seed,16)>>>0;function rand(){state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}let arr=ranks.map((_,i)=>i);for(let i=arr.length-1;i>0;i--){let j=Math.floor(rand()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}if(arr.every((v,i)=>v===i))[arr[0],arr[1]]=[arr[1],arr[0]];return arr}
+function setLayout(seed){layoutSeed=mode==='hard'?seed:null;layoutOrder=mode==='hard'?seededOrder(layoutSeed):ranks.map((_,i)=>i);$('seedLabel').hidden=true;$('seedLabel').textContent=layoutSeed?''+layoutSeed:'';draw()}
+function selectMode(value,force=false){
+ if(busy||playing||(!force&&mode===value))return;
+ mode=value;$('ranksPanel').classList.toggle('order-active',mode==='order');$('modeOrder').setAttribute('aria-pressed',String(mode==='order'));$('orderDone').hidden=true;$('board').classList.remove('order-board');recordEpoch++;recordLoading=false;
+ clearInterval(timer);clearTimeout(feedbackTimer);clearTimeout(nextTimer);
+ pending=null;roundId=null;answers=[];locked=true;studying=false;questions=[];current=score=errors=attempts=seconds=0;
+ $('result').hidden=true;$('start').textContent='НАЧАТЬ ИГРУ';$('start').classList.remove('stop');
+ $('study').setAttribute('aria-pressed','false');$('study').textContent='📖 ИЗУЧИТЬ ЗВАНИЯ';$('study-info').textContent='';
+ $('modeEasy').setAttribute('aria-pressed',String(mode==='easy'));$('modeHard').setAttribute('aria-pressed',String(mode==='hard'));
+ $('modeDescription').textContent='';$('leaderTitle').textContent='♛ ТОП-10 · '+(serviceBranch==='navy'?'ВМФ':'СУХОПУТНЫЕ')+' · '+(mode==='order'?'ПО ПОРЯДКУ':mode==='easy'?'ЛЁГКИЙ':'СЛОЖНЫЙ');
+ $('question').textContent='Нажми «Начать игру»';msg('100 баллов с первой попытки, 50 со второй.');
+ setLayout(randomSeed());if(mode==='order'){msg('Перетащи погоны или нажми на два погона, чтобы поменять их местами.');}stats();setControls();renderRecords([]);$('record').textContent='Загрузка рейтинга…';renderProfile();showRecord();
+}
+function renderProfile(){
+ const rec=profile?.[mode];
+ const label=(serviceBranch==='navy'?'ВМФ':'Погоны')+' · '+({easy:'Лёгкий',hard:'Сложный',order:'По порядку'}[mode]);
+ $('personalRecord').textContent=user&&rec?label+' · '+rec.score+' баллов · '+fmt(rec.seconds):'';
+}
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function stats(){ $('score').textContent=score;$('errors').textContent=errors;$('timer').textContent=fmt(seconds);$('progress').textContent=(questions.length?Math.min(current+1,ranks.length):0)+'/'+ranks.length;$('bar').style.width=(current/ranks.length*100)+'%'}
+function buttons(){return document.querySelectorAll('.rank')}
+function draw(){ $('board').innerHTML='';layoutOrder.forEach((i)=>{let r=ranks[i];let b=document.createElement('button');b.className='rank';b.id='rank-'+i;b.disabled=locked;b.setAttribute('aria-label','Погон '+(i+1));b.innerHTML=`<img src="${r.img}" alt=""><span class="rank-name" aria-hidden="true">${r.name}</span>`;b.onclick=()=>answer(i);$('board').appendChild(b)})}
+function msg(s,color='#fff'){$('message').textContent=s;$('message').style.color=color}
+function reveal(i){let b=$('rank-'+i);b.classList.add('revealed');b.querySelector('.rank-name').setAttribute('aria-hidden','false');b.setAttribute('aria-label',ranks[i].name)}
+function hideNames(){buttons().forEach(b=>{b.classList.remove('revealed');b.querySelector('.rank-name').setAttribute('aria-hidden','true');b.setAttribute('aria-label','Погон '+(Number(b.id.slice(5))+1))})}
+function studyMode(){if(playing)return;studying=!studying;$('study').setAttribute('aria-pressed',String(studying));$('study').textContent=studying?'СКРЫТЬ НАЗВАНИЯ':'📖 ИЗУЧИТЬ ЗВАНИЯ';buttons().forEach(b=>{b.className='rank';b.disabled=true});hideNames();if(studying){ranks.forEach((_,i)=>reveal(i));$('question').textContent='СПРАВОЧНИК ЗВАНИЙ';msg('Запоминай погоны и их названия. Секундомер не запущен.','#e8cc80')}else{$('question').textContent='Нажми «Начать игру»';msg('100 баллов с первой попытки, 50 со второй. Рейтинг: сначала баллы, при равенстве — меньшее время.') }}
+async function start(){if(busy)return;busy=true;setControls();pending=null;roundId=null;answers=[];let order=null,seed=randomSeed();if(user){try{const data=await api('start',{mode,branch:serviceBranch,count:ranks.length});roundId=data.id;order=data.questions;if(mode==='hard')seed=data.seed||data.id.slice(0,8)}catch(e){msg(e.message,'#ff7979');busy=false;setControls();return}}busy=false;clearTimeout(feedbackTimer);playing=true;studying=false;$('study').disabled=true;$('study').setAttribute('aria-pressed','false');$('study').textContent='📖 ИЗУЧИТЬ ЗВАНИЯ';$('study-info').textContent='Нажми «СТОП», чтобы сбросить раунд и открыть справочник.';clearInterval(timer);clearTimeout(nextTimer);serverQuestions=order?[...order]:null;questions=shuffle(ranks.map((_,i)=>i));if(questions.every((v,i)=>v===i))[questions[0],questions[1]]=[questions[1],questions[0]];current=score=errors=attempts=seconds=0;locked=false;$('result').hidden=true;$('start').textContent='■ СТОП';$('start').classList.add('stop');setLayout(seed);startedAt=Date.now();setControls();next();timer=setInterval(()=>{seconds=Math.floor((Date.now()-startedAt)/1000);stats()},200)}
+function next(){clearTimeout(feedbackTimer);if(current>=questions.length){finish();return}attempts=0;locked=false;buttons().forEach(b=>{b.className='rank';b.disabled=false});hideNames();$('question').textContent='Найди: '+ranks[questions[current]].name;msg('Выбери правильный погон');stats()}
+function stop(){ pending=null;roundId=null;answers=[]; clearInterval(timer);clearTimeout(nextTimer);clearTimeout(feedbackTimer); playing=false;locked=true;studying=false;questions=[];current=score=errors=attempts=seconds=0; $('result').hidden=true;$('start').textContent='НАЧАТЬ ИГРУ';$('start').classList.remove('stop'); $('study').disabled=false;$('study-info').textContent='Раунд сброшен. Изучи звания или начни новую игру.'; stats();studyMode();setControls();showRecord(); }
+function answer(i){ if(locked)return;let correct=questions[current],b=$('rank-'+i);if(b.disabled)return; if(!answers[current])answers[current]=[];answers[current].push(i); clearTimeout(feedbackTimer);hideNames(); if(i===correct){ locked=true;let p=attempts===0?100:attempts===1?50:0;score+=p; b.classList.remove('hint');b.classList.add('correct');reveal(i); msg('Правильно! +'+p+' баллов','#62ed87');buttons().forEach(x=>x.disabled=true);stats(); if(current===questions.length-1){current++;finish()}else nextTimer=setTimeout(()=>{current++;next()},650); }else{ attempts++;errors++;b.classList.add('wrong');reveal(i);b.disabled=true; if(attempts===1)msg('Это «'+ranks[i].name+'». Осталась попытка на 50 баллов.','#ff7979'); else{$('rank-'+correct).classList.add('hint');reveal(correct);msg('Это «'+ranks[i].name+'». Нажми на жёлтый погон.','#ffe34d');buttons().forEach(x=>x.disabled=x.id!=='rank-'+correct)} feedbackTimer=setTimeout(()=>{hideNames();if(attempts===1)msg('Осталась попытка на 50 баллов.','#ff7979');else msg('Нажми на жёлтый погон.','#ffe34d')},NAME_MS); stats(); }}
+function setControls(){ $('restartRanks').hidden=!playing||mode==='order';$('restartRanks').disabled=busy; $('modeOrder').disabled=busy||playing;  $('modeEasy').disabled=busy||playing;$('modeHard').disabled=busy||playing;$('start').disabled=busy;$('study').disabled=busy||playing||mode==='order';for(const id of ['loginBtn','register','logout','login','password'])$(id).disabled=busy||playing; }
+function setUser(value){user=value;document.body.classList.toggle('logged-in',!!user);profile=null;recordEpoch++;recordLoading=false;renderProfile();$('authGuest').hidden=!!user;$('authPage').hidden=!!user;$('accountBar').hidden=true;$('authUser').hidden=!user;$('branchSelect').hidden=true;$('platformHome').hidden=!user;$('platformModes').hidden=true;$('flagsPage').hidden=true;$('mainMenu').hidden=true;$('gameScreen').hidden=true;$('userName').textContent=user||'';setControls();refreshAdminAccess();if(user&&typeof openBattleInvite==='function'&&pendingBattleCode){openBattleInvite(pendingBattleCode)}}
+function setModeStatus(shared){onlineMode=shared;const el=$('modeStatus');el.textContent=shared?'Облачный рейтинг: подключён':'Облачный рейтинг: нет связи';el.style.color=shared?'#a7f9bb':'#ffe4a0';}
+function renderRecords(list){list=list||[];$('record').textContent=list.length?'Лидер: '+list[0].name+' · '+list[0].score+' баллов · '+fmt(list[0].seconds):'Рекордов пока нет';let body=$('leaders');body.textContent='';for(let i=0;i<10;i++){let r=list[i],tr=document.createElement('tr');if(r&&!r.virtual&&r.name===user)tr.style.background='#394b35';[i+1,r?r.name:'—',r?r.score:'—',r?fmt(r.seconds):'—',r?r.errors:'—'].forEach((val,col)=>{let td=document.createElement('td');td.textContent=val;if(r&&col===1){if(!r.virtual)td.dataset.kkName=r.name;if(r.admin===true)td.append(adminCheck());}tr.append(td)});body.append(tr)}window.KA35?.styleRows(body)}
+async function showRecord(){
+ const epoch=++recordEpoch,selected=mode,branch=serviceBranch,account=user;
+ const currentRequest=()=>epoch===recordEpoch&&selected===mode&&branch===serviceBranch&&account===user;
+ recordLoading=true;
+ try{
+  try{
+   const data=await api('leaderboard',{mode:selected,branch});
+   if(!currentRequest())return;
+   setModeStatus(true);renderRecords(data.records);
+  }catch(e){
+   if(!currentRequest())return;
+   setModeStatus(false);
+   const migrationNeeded=/PGRST202|42883|42P01|schema cache|does not exist|could not find the function/i.test((e.code||'')+' '+e.message);
+   $('record').textContent=selected==='order'?'Для нового рейтинга выполните order_mode.sql в Supabase.':migrationNeeded?'Рейтинг не обновлён. Выполните v21_repair_leaderboards.sql в существующем Supabase.':'Не удалось обновить рейтинг: '+e.message;
+  }
+  if(account){
+   try{
+    const data=selected==='order'?{order:(await api('leaderboard',{mode:selected,branch})).records.find(r=>!r.virtual&&r.name===account)}:await api('profile',{branch});
+    if(!currentRequest())return;
+    profile=data;renderProfile();
+   }catch(e){if(currentRequest())$('personalRecord').textContent='Личный рекорд недоступен.'}
+  }
+ }finally{if(currentRequest())recordLoading=false}
+}
+async function authenticate(kind){if(busy||playing||!$('authForm').reportValidity())return;busy=true;setControls();$('authStatus').textContent='';try{const data=await api(kind,{login:$('login').value.trim(),password:$('password').value});$('password').value='';setUser(data.user);$('authStatus').textContent=kind==='register'?'Аккаунт создан.':'Вход выполнен.';await showRecord()}catch(e){$('authStatus').textContent=e.message}finally{busy=false;setControls()}}
+$('authForm').onsubmit=e=>{e.preventDefault();authenticate('login')};$('register').onclick=()=>authenticate('register');$('logout').onclick=async()=>{if(playing||battleRunning||busy)return;busy=true;setControls();try{await api('logout',{});$('gameScreen').hidden=true;$('battlePanel').hidden=true;$('ranksPanel').hidden=false;setUser(null);$('authStatus').textContent='Ты вышел из аккаунта.'}catch(e){$('authStatus').textContent=e.message}finally{busy=false;setControls();showRecord()}};
+async function finish(){busy=true;clearTimeout(feedbackTimer);hideNames();$('start').classList.remove('stop');playing=false;setControls();$('study-info').textContent='Можно снова открыть справочник и повторить звания.';clearInterval(timer);seconds=Math.floor((Date.now()-startedAt)/1000);locked=true;let max=ranks.length*100; $('question').textContent='ИГРА ЗАВЕРШЕНА';msg('Игра завершена','#e8cc80');$('result').hidden=false;
+ const display=()=>{$('result').innerHTML=`<h2>🏆 Результат · ${mode==='hard'?'сложный':'лёгкий'}</h2>${mode==='hard'?'<b>'+layoutSeed+'</b><br>':''}Баллы: <b>${score} / ${max}</b><br>Время: <b>${fmt(seconds)}</b><br>Ошибки: <b>${errors}</b><br>Набрано от максимума: <b>${Math.round(score/max*100)}%</b><p id="save-status" aria-live="polite"></p>`};display();
+ if(roundId){$('save-status').textContent='Сохраняем результат…';try{const data=await api('finish',{id:roundId,answers:serverQuestions?serverQuestions.map(q=>answers[questions.indexOf(q)]):answers,mode,branch:serviceBranch,count:ranks.length});({score,seconds,errors}=data.result);display();$('save-status').textContent=data.improved?'Личный рекорд сохранён!':'Раунд завершён.';recordEpoch++;recordLoading=false;renderRecords(data.records);roundId=null}catch(e){$('save-status').textContent='Не удалось подтвердить сохранение: '+e.message}}else{$('save-status').textContent='Тренировка без аккаунта. Войди перед новым раундом, чтобы попасть в рейтинг.'}
+ $('start').textContent='ИГРАТЬ ЕЩЁ РАЗ';busy=false;setControls();stats();await showRecord();}
+let adminEpoch=0,adminAllowed=false;
+async function refreshAdminAccess(){
+ const epoch=++adminEpoch;
+ adminAllowed=false;
+ showAdminCheck(false);
+ $('adminOpen').hidden=true;
+ $('adminPanel').hidden=true;
+ window.KA35?.reset();
+ if(!user)return;
+ try{
+   const allowed=await api('adminStatus');
+   if(epoch!==adminEpoch)return;
+   adminAllowed=allowed===true;
+   showAdminCheck(adminAllowed);
+   $('adminOpen').hidden=!adminAllowed;
+ }catch(e){if(epoch===adminEpoch)console.warn('Не удалось проверить роль администратора.')}
+}
+$('modeOrder').onclick=()=>selectMode('order');$('modeEasy').onclick=()=>selectMode('easy');$('modeHard').onclick=()=>selectMode('hard');$('start').onclick=()=>mode==='order'?(playing?orderStop():orderStart()):(playing?stop():start());$('restartRanks').onclick=()=>{if(busy||!playing||mode==='order')return;stop();start()};$('study').onclick=studyMode;setLayout(null);stats();busy=true;setControls();
+(async()=>{try{const data=await api('me');setUser(data.user)}catch(e){$('authStatus').textContent='Для входа и регистрации подключи Supabase по инструкции.'}finally{busy=false;setControls()}await showRecord();setInterval(()=>{if(user&&!document.hidden&&cloud&&!recordLoading&&!$('gameScreen').hidden&&!$('ranksPanel').hidden)showRecord()},5000)})();
+</script>
+
+
+
+<script>
+(()=>{const menu=$('mainMenu'),game=$('gameScreen'),ranksPanel=$('ranksPanel'),battlePanel=$('battlePanel');function pickBranch(branch){if(busy||playing||battleRunning)return;serviceBranch=branch;document.body.classList.toggle('navy-active',branch==='navy');ranks=branch==='navy'?navyRanks:armyRanks;profile=null;$('branchSelect').hidden=true;$('mainMenu').hidden=false;$('branchMenuTitle').textContent=branch==='navy'?'ВОЕННО-МОРСКОЙ ФЛОТ':'СУХОПУТНЫЕ ВОЙСКА';$('changeBranch').textContent=branch==='navy'?'⚓ СМЕНИТЬ НАПРАВЛЕНИЕ':'🎖 СМЕНИТЬ НАПРАВЛЕНИЕ';$('modeStatus').textContent='Подключение рейтинга…';$('modeStatus').hidden=false;selectMode(mode,true);}
+$('chooseArmy').addEventListener('click',()=>pickBranch('army'));$('chooseNavy').addEventListener('click',()=>pickBranch('navy'));$('changeBranch').addEventListener('click',()=>{if(busy||playing||battleRunning)return;$('mainMenu').hidden=true;$('branchSelect').hidden=false});$('openRanks').addEventListener('click',()=>{if(mode==='order')selectMode('easy',true);battlePanel.hidden=true;ranksPanel.hidden=false;menu.hidden=true;game.hidden=false;if(!recordLoading)showRecord();window.scrollTo({top:0,behavior:'smooth'})});$('openOrder').addEventListener('click',()=>{if(busy||playing||battleRunning)return;selectMode('order',true);orderStart()});$('openBattles').addEventListener('click',()=>{ranksPanel.hidden=true;battlePanel.hidden=false;menu.hidden=true;game.hidden=false;window.scrollTo({top:0,behavior:'smooth'})});$('backHome').addEventListener('click',()=>{if(busy||playing||battleRunning)return;game.hidden=true;menu.hidden=false;battlePanel.hidden=true;ranksPanel.hidden=false;window.scrollTo({top:0,behavior:'smooth'})})})();
+// Live battles use Supabase Realtime Broadcast/Presence. No weapon-related mode remains.
+let battleChannel=null,battleRoom=null,battleRole=null,battleRunning=false,battleStartedAt=0,battleTick=null,battleOrder=[],battleIndex=0,battleErrors=0,battleOpponentDone=0,battleMyDone=0,battleOpponentName='Соперник',battleFinished=false,battleQueue=null,battleMyFinished=false,battleMyElapsed=0;
+const battlePlayerId=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
+function battleName(){return user||'Гость_'+battlePlayerId.slice(0,4)}
+function battleStatus(t){$('battleStatus').textContent=t}
+function battleShowArena(){ $('battleLobby').hidden=true;$('battleArena').hidden=false;$('battleMyName').textContent=battleName();$('battleOpponentName').textContent=battleOpponentName;$('battleMyProgress').textContent='0 / '+battleOrder.length;$('battleOpponentProgress').textContent='0 / '+battleOrder.length;$('battleProgressBar').style.width='0%';$('battleResult').hidden=true; }
+function battleShowLobby(){ $('battleArena').hidden=true;$('battleLobby').hidden=false;$('battleFriendControls').hidden=true;$('battleInvite').hidden=true; }
+function battleCleanup(){battleRunning=false;battleFinished=true;clearInterval(battleTick);if(battleChannel){try{cloud?.removeChannel(battleChannel)}catch(e){}battleChannel=null}if(battleQueue){try{cloud?.removeChannel(battleQueue)}catch(e){}battleQueue=null}battleRoom=null;battleRole=null;$('battleExit').textContent='ВЫЙТИ ИЗ БАТТЛА'}
+function battleRandomOrder(){return shuffle(ranks.map((_,i)=>i))}
+function battleOptions(correct){const rest=shuffle(ranks.map((_,i)=>i).filter(i=>i!==correct)).slice(0,3);return shuffle([correct,...rest])}
+function battleRenderQuestion(){if(!battleRunning||battleFinished)return;if(battleIndex>=battleOrder.length){battleComplete();return}const rankIndex=battleOrder[battleIndex],rank=ranks[rankIndex],opts=battleOptions(rankIndex);$('battleRankImage').src=rank.img;$('battleRankImage').alt='Погоны: '+rank.name;$('battleQuestionText').textContent='Как называется это звание?';const wrap=$('battleOptions');wrap.textContent='';opts.forEach(i=>{const b=document.createElement('button');b.type='button';b.textContent=ranks[i].name;b.onclick=()=>battleAnswer(i,rankIndex,b);wrap.appendChild(b)});$('battleFeedback').textContent='';$('battleMyProgress').textContent=battleIndex+' / '+battleOrder.length;$('battleProgressBar').style.width=(battleIndex/battleOrder.length*100)+'%'}
+function battleAnswer(chosen,correct,button){if(!battleRunning||battleFinished)return;const buttons=[...$('battleOptions').querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);if(chosen===correct){button.classList.add('correct');battleIndex++;$('battleFeedback').textContent='Верно!';}else{button.classList.add('wrong');const right=buttons.find(b=>b.textContent===ranks[correct].name);if(right)right.classList.add('correct');battleErrors++;$('battleFeedback').textContent='Не совсем. Правильный ответ: '+ranks[correct].name;}
+ $('battleMyProgress').textContent=battleIndex+' / '+battleOrder.length;$('battleProgressBar').style.width=(battleIndex/battleOrder.length*100)+'%';if(battleChannel)battleSend('progress',{done:battleIndex,errors:battleErrors,name:battleName()});if(battleIndex>=battleOrder.length){battleComplete()}else{setTimeout(battleRenderQuestion,chosen===correct?280:850)}}
+function battleElapsed(){return Math.max(0,(Date.now()-battleStartedAt)/1000)}
+function battleComplete(){if(!battleRunning||battleFinished)return;const elapsed=battleElapsed();$('battleTimer').textContent=battleFmt(elapsed);battleMyFinished=true;battleMyElapsed=elapsed;$('battleResult').hidden=false;$('battleResult').textContent='🏆 Ты на финише первым! Время '+battleFmt(elapsed);battleRunning=false;clearInterval(battleTick);battleSend('finish',{name:battleName(),elapsed,done:battleOrder.length,errors:battleErrors});}
+
+function battleFmt(sec){const n=Math.floor(sec);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function battleStart(order,opponent){battleOrder=order||battleRandomOrder();battleIndex=0;battleErrors=0;battleFinished=false;battleMyFinished=false;battleMyElapsed=0;battleOpponentName=opponent||battleOpponentName;battleStartedAt=Date.now();battleRunning=true;battleShowArena();$('battleTimer').textContent='00:00';battleRenderQuestion();clearInterval(battleTick);battleTick=setInterval(()=>{$('battleTimer').textContent=battleFmt(battleElapsed())},250)}
+function battleSend(event,payload){if(!battleChannel)return;battleChannel.send({type:'broadcast',event,payload}).catch(()=>{})}
+async function battleConnectRoom(code,role){if(!cloud){battleStatus('Облачное подключение не настроено. Проверь config.js.');return}battleCleanup();battleRoom=code.toUpperCase();battleRole=role;battleFinished=false;battleStatus(role==='host'?'Комната создана. Подключай друга по ссылке.':'Подключаемся к комнате…');const channel=cloud.channel('rank-battle:'+battleRoom,{config:{broadcast:{self:false},presence:{key:battlePlayerId}}});battleChannel=channel;
+ channel.on('broadcast',{event:'hello'},({payload})=>{if(role==='host'&&!battleRunning){battleOpponentName=payload?.name||'Игрок';const order=battleRandomOrder();battleSend('start',{order,branch:serviceBranch,host:battleName(),guest:battleOpponentName});battleStart(order,battleOpponentName);}})
+ .on('broadcast',{event:'start'},({payload})=>{if(!battleRunning){battleOpponentName=role==='host'?(payload.guest||'Игрок'):(payload.host||'Хозяин комнаты');serviceBranch=payload.branch==="navy"?"navy":"army";ranks=serviceBranch==="army"?armyRanks:navyRanks;battleStart(payload.order,battleOpponentName)}})
+ .on('broadcast',{event:'progress'},({payload})=>{$('battleOpponentName').textContent=payload.name||battleOpponentName;$('battleOpponentProgress').textContent=(payload.done||0)+' / '+battleOrder.length})
+ .on('broadcast',{event:'finish'},({payload})=>{if(battleFinished)return;battleFinished=true;battleRunning=false;clearInterval(battleTick);const won=(battleMyFinished&&battleMyElapsed<=payload.elapsed);$('battleResult').hidden=false;$('battleResult').textContent=won?'🏆 ТЫ ПОБЕДИЛ! · Твоё время: '+battleFmt(battleMyElapsed)+' · соперник: '+battleFmt(payload.elapsed):'ПОБЕДИЛ '+(payload.name||'СОПЕРНИК')+' · твоё время: '+(battleIndex>=battleOrder.length?battleFmt(battleElapsed()):'не завершено')+' · соперник: '+battleFmt(payload.elapsed);});
+ const result=await new Promise(resolve=>channel.subscribe(status=>resolve(status)));if(result!=='SUBSCRIBED'){battleStatus('Не удалось подключиться к комнате. Проверь Realtime в Supabase и попробуй ещё раз.');return}if(role==='guest'){battleShowArena();$('battleOpponentName').textContent='Ожидаем игрока…';battleSend('hello',{name:battleName()});battleStatus('Подключено. Ждём начала баттла…')}else{battleStatus('Комната готова. Отправь ссылку другу.');}}
+$('battleFriend').onclick=()=>{$('battleFriendControls').hidden=false;battleStatus('Создай новую комнату или введи код приглашения.')};
+$('battleCreate').onclick=async()=>{const code=Math.random().toString(36).slice(2,8).toUpperCase();await battleConnectRoom(code,'host');const url=new URL(location.href);url.searchParams.set('battle',code);$('battleInviteUrl').value=url.toString();$('battleInvite').hidden=false;try{await navigator.clipboard.writeText(url.toString());$('battleStatus').textContent='Комната создана! Ссылка уже скопирована — отправь её другу.'}catch(e){$('battleStatus').textContent='Комната создана. Скопируй ссылку ниже и отправь другу.'}};
+$('battleJoin').onclick=()=>{const code=$('battleCodeInput').value.trim().toUpperCase();if(!/^[A-Z0-9]{4,8}$/.test(code)){battleStatus('Введи корректный код комнаты.');return}battleConnectRoom(code,'guest')};
+$('battleCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('battleInviteUrl').value);$('battleStatus').textContent='Ссылка скопирована!'}catch(e){$('battleInviteUrl').select();document.execCommand('copy');$('battleStatus').textContent='Ссылка скопирована.'}};
+$('battleRandom').onclick=async()=>{if(!cloud){battleStatus('Для поиска игроков нужно подключить облако в config.js.');return}battleCleanup();battleStatus('Ищем соперника… Не закрывай страницу.');const q=cloud.channel('rank-battle-queue',{config:{presence:{key:battlePlayerId}}});battleQueue=q;const sub=await new Promise(resolve=>q.subscribe(status=>resolve(status)));if(sub!=='SUBSCRIBED'){battleStatus('Поиск недоступен. Проверь настройки Realtime в Supabase.');return}await q.track({name:battleName(),waiting:true,joined:Date.now()});const tryPair=()=>{const state=q.presenceState();const ids=Object.keys(state).sort();if(ids.length<2)return;const pair=ids.slice(0,2);if(!pair.includes(battlePlayerId))return;const room='R'+pair.join('').replace(/[^A-Z0-9]/gi,'').slice(0,7).toUpperCase();const role=pair[0]===battlePlayerId?'host':'guest';cloud.removeChannel(q);battleQueue=null;battleConnectRoom(room,role)};q.on('presence',{event:'sync'},tryPair);tryPair();setTimeout(()=>{if(battleQueue){battleStatus('Пока нет соперника. Оставь поиск открытым или попробуй позже.');}},45000)};
+$('battleExit').onclick=()=>{battleCleanup();battleShowLobby();battleStatus('Баттл завершён. Выбери новый режим.')};
+let pendingBattleCode=new URLSearchParams(location.search).get('battle');
+function openBattleInvite(code){if(!user||!code||! /^[A-Z0-9]{4,8}$/i.test(code))return;pendingBattleCode=null;$('platformHome').hidden=true;$('platformModes').hidden=true;$('accountBar').hidden=true;$('branchSelect').hidden=true;$('mainMenu').hidden=true;$('gameScreen').hidden=false;$('ranksPanel').hidden=true;$('battlePanel').hidden=false;battleConnectRoom(code,'guest');}
+if(pendingBattleCode&&user)openBattleInvite(pendingBattleCode);
+
+function platformNavigate(page){if(busy||playing||battleRunning||window.KA35?.saving)return;if(typeof battleCleanup==='function')battleCleanup();for(const id of ['platformHome','platformModes','accountBar','branchSelect','mainMenu','gameScreen','adminPanel','flagsPage'])$(id).hidden=true;$('authPage').hidden=!!user;for(const [id,key] of [['navHome','home'],['navModes','modes'],['navProfile','profile']]){const active=key===page||(['ranks','flags'].includes(page)&&key==='modes');$(id).classList.toggle('nav-active',active);if(active)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');}if(!user){$('login').focus();return;}const target={home:'platformHome',ranks:'branchSelect',modes:'platformModes',profile:'accountBar',flags:'flagsPage'}[page];$(target).hidden=false;if(page==='profile'){if(!adminAllowed)refreshAdminAccess();renderProfile();showRecord();if(window.KA35)window.KA35.profile();else loadXP()}else window.KA35?.close();window.scrollTo({top:0,behavior:'smooth'});}
+for(const [id,page] of [['navHome','home'],['navModes','modes'],['navProfile','profile'],['homePlay','modes'],['modesPlay','ranks']])$(id).onclick=()=>platformNavigate(page);
+</script>
+
+<script src="flags-data.js"></script><script src="flags.js?v=36.1"></script><script src="season.js?v=36"></script><script src="admin-v35.js?v=36"></script><script src="sprint.js?v=36"></script><script src="order.js?v=371"></script></body></html>
