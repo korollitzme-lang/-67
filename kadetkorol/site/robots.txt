@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://put-v-kadety.netlify.app/sitemap.xml

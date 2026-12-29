@@ -48,9 +48,18 @@ def check_site():
     page = (SITE / 'index.html').read_text(encoding='utf8')
     for name in re.findall(r'(?:src|href)="([^"]+)"', page):
         if not name.startswith(('https:', 'http:', '#', '$')):
-            check((SITE / name.split('?')[0]).is_file(), name)
+            target = SITE / name.split('?')[0]
+            check((target / 'index.html' if target.is_dir() else target).is_file(), name)
+    guide = (SITE / 'pogony/index.html').read_text(encoding='utf8')
+    canonical = re.search(r'<link rel="canonical" href="([^"]+)"', page).group(1)
+    check(f'Sitemap: {canonical}sitemap.xml' in (SITE / 'robots.txt').read_text(), 'robots.txt')
+    urls = {e.text for e in ET.parse(SITE / 'sitemap.xml').iterfind('.//{*}loc')}
+    check(urls == {canonical, canonical+'pogony/'}, 'sitemap.xml')
+    check('href="'+canonical+'pogony/"' in guide, 'адрес справочника')
+    ET.parse(SITE / 'crest.svg')
     refs = set(re.findall(r'assets/[\w-]+\.svg', page))
     check(len(refs) == 39, 'ожидается 39 погон')
+    check(refs == set(re.findall(r'assets/[\w-]+\.svg', guide)), 'погоны в справочнике')
     for name in refs:
         ET.parse(SITE / name)
     flags = (SITE / 'flags-data.js').read_text(encoding='utf8')
