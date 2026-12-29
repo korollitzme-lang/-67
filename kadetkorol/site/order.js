@@ -7,9 +7,6 @@ orderUI.innerHTML=`<div class="shell37"><div class="game37">
 <div id="tiles37"></div>
 <div id="actions37"><button id="orderDone" hidden>✓　ГОТОВО</button><button id="again37" hidden>Ещё раз</button><button id="restart37" hidden>↻ Начать заново</button></div>
 <div id="out37" hidden><div id="save37" role="status"></div><details id="corrections37"><summary>Разбор ошибок</summary><div id="mistakes37"></div></details></div></div>
-<section id="topList37" aria-label="Таблица лидеров"><div class="heading37"><strong>🏆 Топ-10 · <span id="topBranch37"></span></strong><button id="refresh37" aria-label="Обновить рейтинг">↻</button></div>
-<table><thead><tr><th>№</th><th>Игрок</th><th>Баллы</th><th>Время</th><th>Ошибки</th></tr></thead><tbody id="results37"></tbody></table>
-<div id="rankStatus37" role="status"></div></section>
 </div>`
 document.body.append(orderUI)
 let generation37=0,chosen37=null,history37=[],pointer37=null
@@ -82,7 +79,7 @@ async function orderStart(){
  $('branch37').textContent=serviceBranch==='navy'?'ВМФ':'Сухопутные'
  $('clock37').textContent='00:00';$('hint37').textContent='Перемешиваем погоны…'
  $('restart37').hidden=true;$('undo37').disabled=true;$('again37').hidden=$('out37').hidden=$('orderDone').hidden=true
- $('corrections37').open=false;loadTop37(true)
+ $('corrections37').open=false
  board37.replaceChildren()
  if(!orderUI.open)orderUI.showModal()
  orderUI.scrollTop=0
@@ -135,43 +132,4 @@ $('orderDone').onclick=async()=>{
   ;({score,errors,seconds}=d.result);summary();$('save37').textContent='Результат сохранён'
  }catch{if(token!==generation37)return;$('save37').textContent='Сервер не подтвердил результат'}
  busy=false;roundId=null;setControls();$('again37').hidden=false;showRecord()
- loadTop37()
-}
-const top37=$('topList37'),shell37=orderUI.querySelector('.shell37')
-const viewer37=document.createElement('dialog')
-viewer37.id='viewer37'
-viewer37.innerHTML='<button id="close37">Закрыть</button><b>По порядку</b>'
-document.body.append(viewer37)
-let request37=0
-$('orderTopMenu').onclick=()=>{
- if(playing||busy)return
- viewer37.append(top37);viewer37.showModal();loadTop37(true)
-}
-$('close37').onclick=()=>viewer37.close()
-viewer37.onclose=()=>shell37.append(top37)
-$('refresh37').onclick=()=>loadTop37()
-setInterval(()=>{if(!document.hidden&&(orderUI.open||viewer37.open)&&!$('refresh37').disabled)loadTop37()},10000)
-async function loadTop37(reset=false){
- const seq=++request37,branch=serviceBranch,body=$('results37'),status=$('rankStatus37')
- $('topBranch37').textContent=branch==='navy'?'ВМФ':'Сухопутные'
- if(reset){body.replaceChildren();status.textContent='Загружаем рейтинг…'}
- $('refresh37').disabled=true
- try{
-  const {records}=await timeout37(api('leaderboard',{mode:'order',branch}))
-  if(seq!==request37||branch!==serviceBranch)return
-  const rows=records.filter(r=>!r.virtual).sort((a,b)=>b.score-a.score||a.seconds-b.seconds||a.errors-b.errors).slice(0,10)
-  body.replaceChildren()
-  for(let i=0;i<10;i++){
-   const r=rows[i],tr=body.insertRow()
-   if(r&&r.name===user)tr.className='mine37'
-   const fields=r?[i+1,r.name,r.score,fmt(r.seconds),r.errors??'—']:[i+1,'—','—','—','—']
-   fields.forEach((value,k)=>{
-    const cell=tr.insertCell();cell.textContent=value
-    if(r&&k===1){cell.title=r.name;cell.dataset.kkName=r.name;if(r.admin)cell.append(adminCheck())}
-   })
-  }
-  status.textContent=rows.length?'':'Пока нет рекордов'
-  window.KA35?.styleRows(body)
- }catch{if(seq===request37)status.textContent='Не удалось обновить рейтинг. Нажми ↻.'}
- finally{if(seq===request37)$('refresh37').disabled=false}
 }

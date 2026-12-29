@@ -1,7 +1,6 @@
 let flagRound = null,
   flagTimer = null,
-  flagEpoch = 0,
-  topEpoch = 0;
+  flagEpoch = 0;
 const flagImg = (code) => {
   const img = document.createElement("img");
   img.src = "https://flagcdn.com/w640/" + code.toLowerCase() + ".png";
@@ -35,61 +34,6 @@ async function loadXP() {
     if (who === user) $("xpText").textContent = "XP недоступен: " + e.message;
   }
 }
-async function flagTop() {
-  const epoch = ++topEpoch,
-    root = $("flagTop");
-  root.textContent = "Загрузка рейтинга…";
-  try {
-    const real = await flagRPC("ka_flags_top");
-    const rows = real.filter(r=>!r.virtual)
-      .sort((a, b) => b.score - a.score || a.seconds - b.seconds)
-      .filter(
-        (r, i, a) =>
-          a.findIndex(
-            (x) =>
-              String(x.name).toLowerCase() === String(r.name).toLowerCase(),
-          ) === i,
-      )
-      .slice(0, 10);
-    if (epoch !== topEpoch) return;
-    if (!Array.isArray(rows)) throw Error("Неверный формат рейтинга");
-    const table = document.createElement("table"),
-      head = table.createTHead().insertRow();
-    for (const t of ["№", "Игрок", "Баллы", "Время"]) {
-      const th = document.createElement("th");
-      th.textContent = t;
-      head.append(th);
-    }
-    const body = table.createTBody();
-    for (let i = 0; i < 10; i++) {
-      const r = rows[i],
-        tr = body.insertRow();
-      for (const v of [
-        i + 1,
-        r?.name ?? "—",
-        r ? `${r.score}/20` : "—",
-        r ? `${r.seconds} с` : "—",
-      ])
-        tr.insertCell().textContent = v;
-      if (r && !r.virtual) tr.cells[1].dataset.kkName = r.name;
-    }
-    root.replaceChildren(table);
-    window.KA35?.styleRows(body);
-    const note = document.createElement("p");
-    note.textContent = "Только результаты игроков.";
-    root.append(note);
-    if (!rows.length) {
-      const p = document.createElement("p");
-      p.textContent = "Пока нет рекордов. Стань первым!";
-      root.append(p);
-    }
-  } catch (e) {
-    if (epoch === topEpoch)
-      root.textContent =
-        "Не удалось загрузить рейтинг. Проверь подключение и выполнение flags_xp.sql. " +
-        e.message;
-  }
-}
 function flagReset() {
   flagEpoch++;
   clearInterval(flagTimer);
@@ -104,13 +48,11 @@ function flagReset() {
 $("flagsPlay").onclick = () => {
   platformNavigate("flags");
   flagReset();
-  flagTop();
 };
 $("flagExit").onclick = () => {
   flagReset();
   platformNavigate("modes");
 };
-$("flagRefresh").onclick = flagTop;
 
 for (const id of ["navHome", "navModes", "navProfile", "logout"])
   $(id).addEventListener("click", flagReset);
@@ -264,7 +206,6 @@ async function flagAnswer(code, b) {
       if (epoch !== flagEpoch) return;
       $("flagFeedback").textContent =
         `${d.score}/20 · Ошибки: ${20 - d.score} · ${d.seconds} сек. · +${d.xp} XP`;
-      flagTop();
       loadXP();
     }
   } catch (e) {
