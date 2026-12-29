@@ -29,19 +29,7 @@
       if (e !== epoch || who !== user) return;
       const xp = Number(d.xp);
       renderPass(xp, e, who, Number(d.pass_to || 0));
-      const level = 1 + Math.floor(xp / 200);
-      $("royalLevel").textContent =
-        level +
-        " · " +
-        (level >= 25
-          ? "Король"
-          : level >= 15
-            ? "Легенда"
-            : level >= 8
-              ? "Рыцарь"
-              : "Кадет");
-      $("royalProgress").value = xp % 200;
-      $("royalXP").textContent = xp + " XP";
+      cadetMotion.experience(xp,true);
       $("royalCoins").textContent = d.coins;
       $("royalDaily").disabled = d.claimed;
       const shop = $("royalShop");

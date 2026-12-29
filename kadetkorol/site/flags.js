@@ -26,10 +26,7 @@ async function loadXP() {
   try {
     const n = Number(await flagRPC("ka_xp_total"));
     if (who !== user) return;
-    $("xpLevel").textContent = "Уровень " + (1 + Math.floor(n / 200));
-    $("xpProgress").value = n % 200;
-    $("xpText").textContent =
-      n + " XP · " + (200 - (n % 200)) + " до следующего уровня";
+    cadetMotion.experience(n);
   } catch (e) {
     if (who === user) $("xpText").textContent = "XP недоступен: " + e.message;
   }
@@ -205,8 +202,12 @@ async function flagAnswer(code, b) {
         p_answers: r.answers,
       });
       if (epoch !== flagEpoch) return;
-      $("flagFeedback").textContent =
-        `${d.score}/20 · Ошибки: ${20 - d.score} · ${d.seconds} сек. · +${d.xp} XP`;
+      const reward=document.createElement("b");
+      reward.className="earnedXP";
+      $("flagFeedback").replaceChildren(
+        d.score+"/20 · Ошибки: "+(20-d.score)+" · "+d.seconds+" сек. · ",reward
+      );
+      cadetMotion.count(reward, Number(d.xp), n=>"+"+n+" XP",540);
       gameTop("flagsTop","flags");
       loadXP();
     }

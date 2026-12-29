@@ -2483,6 +2483,51 @@ dialog::backdrop{background:#000c!important}
 .inlineTop [hidden]{display:none!important}
 @media(max-width:480px){.rail .platform-links{gap:clamp(10px,3.8vw,18px)}.rail .platform-links button{font-size:clamp(12px,3.65vw,14px)}.logged-in .rail{padding-inline:12px}}
 @media(min-width:1150px){#arena37 .shell37{width:min(100%,1410px);display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,420px);gap:20px;align-items:center}#arena37 .inlineTop{margin:0;padding:14px}}
+/* V43. The compass rotates within the fixed horizon mask. */
+.engraving .dial{transform-origin:250px 250px;animation:dialTurn 104s linear infinite}
+.engraving .vessel{mix-blend-mode:screen;position:absolute;inset:0;transform-origin:48% 78%;animation:swell 7.6s ease-in-out infinite}
+.engraving .vessel .ship{mix-blend-mode:normal}
+.engraving .wake{position:absolute;left:2%;bottom:0;width:96%;height:28%;mask-image:linear-gradient(90deg,transparent 0%,black 24%,black 76%,transparent);pointer-events:none}
+.wake path{stroke:#eee;stroke-linecap:round;stroke-width:1.45;fill:none;stroke-dasharray:3 7 28 42 13 61 6 8 68 90;animation:ripple 8s linear infinite}
+.wake path:nth-child(2){animation-delay:-2.7s;animation-duration:12s;stroke-width:1}
+.wake path:nth-child(3){animation-delay:-5s;animation-duration:10s;stroke-width:1.9}
+@keyframes dialTurn{to{transform:rotate(360deg)}}
+@keyframes swell{
+ 0%,100%{transform:translate(0,.35%) rotate(-.8deg)}
+ 26%{transform:translate(.24%,-.82%) rotate(.14deg)}
+ 52%{transform:translate(.05%,-.26%) rotate(.88deg)}
+ 76%{transform:translate(-.28%,.75%) rotate(.08deg)}
+}
+@keyframes ripple{0%{stroke-dashoffset:0;opacity:.12}48%{opacity:.52}100%{stroke-dashoffset:326;opacity:.12}}
+.plate{position:relative}
+#front #stillSea{position:absolute;top:3%;right:1%;width:40px;height:40px;display:grid;place-items:center;color:#bbb;opacity:.75;background:#111d;border:1px solid #444;border-radius:50%}
+#front #stillSea:hover{color:white;opacity:1}
+#stillSea[aria-pressed=false] .playSea,#stillSea[aria-pressed=true] .pauseSea{display:none}
+.plate.paused .engraving *{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce),(max-width:800px) and (max-height:560px){#front #stillSea{display:none}}
+#score,#pts,#xpText,#royalXP,.earnedXP,#hint37 span{font-variant-numeric:tabular-nums}
+#score,#pts{display:inline-block}
+#score{display:block}
+#promotion{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:10001;box-sizing:border-box;width:min(350px,94vw);padding:16px 21px;display:flex;align-items:center;gap:18px;background:#f4f4f2;color:#111;box-shadow:0 12px 40px #0008;border:1px solid white;border-radius:8px;pointer-events:none;text-align:left;overflow:hidden}
+#promotion svg{width:53px;height:64px;flex-shrink:0}
+#promotion small{display:block;font:700 10px/1.3 var(--face);letter-spacing:.18em;text-transform:uppercase}
+#promotion strong{display:block;font:700 27px/1.2 var(--display);text-transform:uppercase;margin:4px 0}
+#promotion span{font:600 13px/1.4 var(--face);color:#4b4b4b}
+#promotion[hidden]{display:none!important}
+#promotion:after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:#111;transform-origin:left;animation:noticeTime 3.8s linear both}
+@keyframes noticeTime{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:no-preference){
+ .inlineTop tbody tr,#ratings tbody tr{animation:rankIn .29s ease-out calc(var(--place,0)*45ms) backwards}
+ @keyframes rankIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ #promotion{animation:pinIn .32s ease-out both,pinOut .28s ease-in 3.52s forwards}
+ #promotion svg{animation:badgeIn .56s cubic-bezier(.15,.83,.3,1.24) both}
+ #promotion .stripe{animation:stripeIn .3s ease-out .25s backwards}
+ #promotion .stripe:last-child{animation-delay:.39s}
+ @keyframes stripeIn{from{opacity:0;transform:translateY(8px)}}
+ @keyframes pinIn{from{opacity:0;transform:translate(-50%,-24px)}to{opacity:1;transform:translate(-50%,0)}}
+ @keyframes pinOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-16px)}}
+ @keyframes badgeIn{from{opacity:0;transform:scale(.62) rotate(-12deg)}to{opacity:1;transform:none}}
+}
 </style>
 </head>
 <body>
@@ -2504,14 +2549,27 @@ dialog::backdrop{background:#000c!important}
     <div class="plate">
       <div class="engraving" aria-hidden="true">
         <svg class="compass" viewBox="0 0 500 500" fill="none" stroke="currentColor">
+          <g class="dial">
           <circle cx="250" cy="250" r="217" stroke-opacity=".48"/>
           <circle cx="250" cy="250" r="229" stroke-width="9" stroke-dasharray="1 6.9936"/>
           <circle cx="250" cy="250" r="231" stroke-width="16" stroke-dasharray="1.6 38.7171"/>
           <path d="M250 4V496M4 250H496M80 80L420 420M80 420L420 80" stroke-opacity=".45"/>
           <path d="m250 6-5 15 5-3 5 3Z" fill="currentColor"/>
+          </g>
         </svg>
-        <div class="ship"></div>
+        <div class="vessel"><div class="ship"></div></div>
+        <svg class="wake" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 68 Q66 52 128 68 T251 69 T378 64 T506 68 T630 66 T756 68 T878 62 T1000 63"/>
+          <path d="M0 96 Q100 88 196 98 T404 97 T600 94 T800 95 T1000 93"/>
+          <path d="M0 115 Q84 101 168 115 T337 116 T500 111 T670 115 T840 115 T1000 110"/>
+        </svg>
       </div>
+      <button id="stillSea" type="button" aria-label="Пауза анимации" aria-pressed="false">
+        <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17" aria-hidden="true">
+          <path class="pauseSea" d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/>
+          <path class="playSea" d="M6 3.5 16 10 6 16.5Z"/>
+        </svg>
+      </button>
       <h1>Путь в кадеты</h1>
       
     </div>
@@ -2650,10 +2708,108 @@ dialog::backdrop{background:#000c!important}
 </div>
 </main>
 
+<div id="promotion" role="status" aria-atomic="true" hidden>
+  <svg aria-hidden="true" viewBox="0 0 54 66" fill="none">
+    <path d="M2 3H52V38Q52 53 27 64Q2 53 2 38Z" stroke="#111" stroke-width="2"/>
+    <path d="M6 7H48V38Q48 50 27 60Q6 50 6 38Z" fill="#121212"/>
+    <path fill="white" d="m27 11 3.3 7 7.7.9-5.7 5.2 1.5 7.5-6.8-3.8-6.8 3.8 1.5-7.5-5.7-5.2 7.7-.9Z"/>
+    <path class="stripe" d="m13 34 14 8 14-8" stroke="white" stroke-width="3"/>
+    <path class="stripe" d="m13 42 14 8 14-8" stroke="white" stroke-width="3"/>
+  </svg>
+  <div><small id="awardKind"></small><strong id="awardTitle"></strong><span id="awardNote"></span></div>
+</div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="cloud.js?v=36"></script>
 <script>
+const cadetMotion=(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const get=id=>document.getElementById(id);
+ const pause=get('stillSea'), plate=pause.closest('.plate');
+ function setPaused(paused){
+  plate.classList.toggle('paused',paused);
+  pause.setAttribute('aria-pressed',String(paused));
+  pause.title=paused?'Продолжить движение':'Остановить движение';
+ }
+ try{setPaused(localStorage.getItem('seaPaused')==='1')}catch{setPaused(false)}
+ pause.onclick=()=>{
+  const paused=!plate.classList.contains('paused');
+  setPaused(paused);
+  try{localStorage.setItem('seaPaused',paused?'1':'0')}catch{}
+ };
+
+ // Animations only paint already calculated values. Timers never drive scoring.
+ const counters=new WeakMap();
+ function count(el,target,format=String,duration=320,initial=0){
+  if(!el||!Number.isFinite(target))return;
+  const prev=counters.get(el);
+  if(prev?.target===target&&prev.active)return;
+  if(prev?.frame)cancelAnimationFrame(prev.frame);
+  const from=prev?.value??initial;
+  const state={target,value:from,active:true};
+  counters.set(el,state);
+  const start=performance.now();
+  function draw(now){
+   const t=reduced.matches||document.hidden||target<=from||!el.isConnected?1:Math.min(1,Math.max(0,(now-start)/duration));
+   const value=t===1?target:Math.round(from+(target-from)*(1-(1-t)**3));
+   if(value!==state.value||now===start||t===1){
+    state.value=value;
+    const label=format(value);
+    if(el.textContent!==label)el.textContent=label;
+   }
+   if(t<1)state.frame=requestAnimationFrame(draw);
+   else state.active=false;
+  }
+  draw(start);
+ }
+ const level=xp=>1+Math.floor(xp/200);
+ const rank=n=>n>=25?'Король':n>=15?'Легенда':n>=8?'Рыцарь':'Кадет';
+ let current=null,lastXP=null,deadline=0,epoch=0;
+ function account(login){
+  ++epoch;
+  current=login;lastXP=null;
+  clearTimeout(deadline);get('promotion').hidden=true;
+  for(const key of ['xpText','royalXP']){
+   const node=get(key),state=counters.get(node);
+   if(state?.frame)cancelAnimationFrame(state.frame);
+   if(node)counters.delete(node);
+  }
+  if(!login||!cloud)return;
+  const token=epoch;
+  cloud.rpc('ka_xp_total').then(({data,error})=>{
+   if(token===epoch&&lastXP===null&&!error&&data!=null&&Number.isSafeInteger(Number(data)))lastXP=Number(data);
+  }).catch(()=>{});
+ }
+ function confirmed(xp){
+  if(!current||!Number.isSafeInteger(xp)||xp<0)return;
+  const old=lastXP;
+  lastXP=xp;
+  if(old===null||level(xp)<=level(old))return;
+  const next=level(xp),title=rank(next),promoted=title!==rank(level(old));
+  const card=get('promotion');
+  get('awardKind').textContent=promoted?'Новое звание':'Новый уровень';
+  get('awardTitle').textContent=promoted?title:'Уровень '+next;
+  get('awardNote').textContent=(promoted?'Уровень '+next:title)+' · '+xp.toLocaleString('ru-RU')+' XP';
+  clearTimeout(deadline);card.hidden=true;void card.offsetWidth;card.hidden=false;
+  deadline=setTimeout(()=>{card.hidden=true},3800);
+ }
+ function experience(xp,season=false){
+  if(!Number.isSafeInteger(xp)||xp<0)return;
+  confirmed(xp);
+  const text=get(season?'royalXP':'xpText'),bar=get(season?'royalProgress':'xpProgress');
+  const label=get(season?'royalLevel':'xpLevel');
+  const n=level(xp);
+  label.textContent=season?n+' · '+rank(n):'Уровень '+n;
+  // Animate only the last segment when opening a profile with many levels.
+  const floor=xp-xp%200;
+  count(text,xp,value=>{
+   bar.value=value%200;
+   return value.toLocaleString('ru-RU')+' XP'+(season?'':' · '+(200-value%200)+' до следующего уровня');
+  },650,floor);
+ }
+ return {count,account,experience,confirmed};
+})();
+
 const armyRanks=[
  {name:'Рядовой',img:'assets/ryadovoy.svg'},
  {name:'Ефрейтор',img:'assets/efreitor.svg'},
@@ -2731,7 +2887,7 @@ function renderProfile(){
 
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function stats(){ $('score').textContent=score;$('errors').textContent=errors;$('timer').textContent=fmt(seconds);$('progress').textContent=(questions.length?Math.min(current+1,ranks.length):0)+'/'+ranks.length;$('bar').style.width=(current/ranks.length*100)+'%'}
+function stats(){ cadetMotion.count($('score'),score);$('errors').textContent=errors;$('timer').textContent=fmt(seconds);$('progress').textContent=(questions.length?Math.min(current+1,ranks.length):0)+'/'+ranks.length;$('bar').style.width=(current/ranks.length*100)+'%'}
 function buttons(){return document.querySelectorAll('.rank')}
 function draw(){ $('board').innerHTML='';layoutOrder.forEach((i)=>{let r=ranks[i];let b=document.createElement('button');b.className='rank';b.id='rank-'+i;b.disabled=locked;b.setAttribute('aria-label','Погон '+(i+1));b.innerHTML=`<img src="${r.img}" alt=""><span class="rank-name" aria-hidden="true">${r.name}</span>`;b.onclick=()=>answer(i);$('board').appendChild(b)})}
 function msg(s,color='#fff'){$('message').textContent=s;$('message').style.color=color}
@@ -2744,7 +2900,7 @@ function stop(){ pending=null;roundId=null;answers=[]; clearInterval(timer);clea
 function answer(i){ if(locked)return;let correct=questions[current],b=$('rank-'+i);if(b.disabled)return; if(!answers[current])answers[current]=[];answers[current].push(i); clearTimeout(feedbackTimer);hideNames(); if(i===correct){ locked=true;let p=attempts===0?100:attempts===1?50:0;score+=p; b.classList.remove('hint');b.classList.add('correct');reveal(i); msg('Правильно! +'+p+' баллов','#62ed87');buttons().forEach(x=>x.disabled=true);stats(); if(current===questions.length-1){current++;finish()}else nextTimer=setTimeout(()=>{current++;next()},650); }else{ attempts++;errors++;b.classList.add('wrong');reveal(i);b.disabled=true; if(attempts===1)msg('Это «'+ranks[i].name+'». Осталась попытка на 50 баллов.','#ff7979'); else{$('rank-'+correct).classList.add('hint');reveal(correct);msg('Это «'+ranks[i].name+'». Нажми на жёлтый погон.','#ffe34d');buttons().forEach(x=>x.disabled=x.id!=='rank-'+correct)} feedbackTimer=setTimeout(()=>{hideNames();if(attempts===1)msg('Осталась попытка на 50 баллов.','#ff7979');else msg('Нажми на жёлтый погон.','#ffe34d')},NAME_MS); stats(); }}
 function setControls(){ $('restartRanks').hidden=!playing||mode==='order';$('restartRanks').disabled=busy; $('modeOrder').disabled=busy||playing;  $('modeEasy').disabled=busy||playing;$('modeHard').disabled=busy||playing;$('start').disabled=busy;$('study').disabled=busy||playing||mode==='order';for(const id of ['loginBtn','register','logout','login','password'])$(id).disabled=busy||playing; }
 let pendingBattleCode=new URLSearchParams(location.search).get('battle');
-function setUser(value){user=value;document.body.classList.toggle('logged-in',!!user);profile=null;recordEpoch++;recordLoading=false;renderProfile();$('authGuest').hidden=!!user;$('authPage').hidden=!!user;$('accountBar').hidden=true;$('authUser').hidden=!user;$('branchSelect').hidden=true;$('platformHome').hidden=!user;$('flagsPage').hidden=true;$('mainMenu').hidden=true;$('gameScreen').hidden=true;$('userName').textContent=user||'';setControls();refreshAdminAccess();if(user&&typeof openBattleInvite==='function'&&pendingBattleCode){openBattleInvite(pendingBattleCode)}}
+function setUser(value){user=value;cadetMotion.account(user);document.body.classList.toggle('logged-in',!!user);profile=null;recordEpoch++;recordLoading=false;renderProfile();$('authGuest').hidden=!!user;$('authPage').hidden=!!user;$('accountBar').hidden=true;$('authUser').hidden=!user;$('branchSelect').hidden=true;$('platformHome').hidden=!user;$('flagsPage').hidden=true;$('mainMenu').hidden=true;$('gameScreen').hidden=true;$('userName').textContent=user||'';setControls();refreshAdminAccess();if(user&&typeof openBattleInvite==='function'&&pendingBattleCode){openBattleInvite(pendingBattleCode)}}
 function setModeStatus(shared){onlineMode=shared;const el=$('modeStatus');el.textContent=shared?'Облачный рейтинг: подключён':'Облачный рейтинг: нет связи';el.style.color=shared?'#a7f9bb':'#ffe4a0';}
 async function showRecord(){
  const epoch=++recordEpoch,selected=mode,branch=serviceBranch,account=user;
@@ -2783,6 +2939,7 @@ async function ratingRows(choice,branch){
 function renderRatingRows(body,rows,flags){
    rows.forEach((r,i)=>{
     const row=body.insertRow(),values=[i+1,r.name,flags?r.score+'/20':r.score,fmt(r.seconds)];
+    row.style.setProperty('--place',i);
     if(!flags)values.push(r.errors??'—');
     if(r.name===user)row.className='myResult';
     for(const value of values)row.insertCell().textContent=value;
@@ -2920,7 +3077,7 @@ function platformNavigate(page){if(busy||playing||battleRunning||window.KA35?.sa
 for(const [id,page] of [['navHome','home'],['navModes','modes'],['navProfile','profile'],['modesPlay','ranks']])$(id).onclick=()=>platformNavigate(page);
 </script>
 
-<script src="flags-data.js"></script><script src="flags.js?v=41"></script><script src="season.js?v=36"></script><script src="admin-v35.js?v=42"></script><script src="sprint.js?v=36"></script><script src="order.js?v=41"></script>
+<script src="flags-data.js"></script><script src="flags.js?v=43"></script><script src="season.js?v=43"></script><script src="admin-v35.js?v=43"></script><script src="sprint.js?v=43"></script><script src="order.js?v=43"></script>
 <script>
 /* V39 — интерфейс. Авторизацию и запись результатов выполняют штатные модули. */
 (() => {

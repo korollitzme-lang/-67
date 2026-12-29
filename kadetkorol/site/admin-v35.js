@@ -242,10 +242,7 @@
       $("passGrant").textContent =
         "Доступ Royal Pass до ступени " + data.pass_to;
       const xp = Number(data.xp);
-      $("xpLevel").textContent = "Уровень " + (1 + Math.floor(xp / 200));
-      $("xpText").textContent =
-        num(xp) + " XP · " + (200 - (xp % 200)) + " до следующего уровня";
-      $("xpProgress").value = xp % 200;
+      cadetMotion.experience(xp);
       document.body.dataset.royalFrame = data.frame || "";
       $("profileAvatar").dataset.frame = data.frame || "";
     } catch (e) {

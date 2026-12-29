@@ -121,7 +121,12 @@ $('orderDone').onclick=async()=>{
  $('mistakes37').replaceChildren(...mistakes.map(t=>{const p=document.createElement('p');p.textContent=t;return p}))
  $('corrections37').hidden=!errors
  $('restart37').hidden=true;$('orderDone').hidden=true;$('out37').hidden=false;$('undo37').disabled=true
- const summary=()=>{$('hint37').textContent=(errors?'Верно '+(ranks.length-errors)+' из '+ranks.length:'Идеально!')+' · '+score+' баллов';$('clock37').textContent=fmt(seconds)}
+ const total=document.createElement('span')
+ const summary=()=>{
+  $('hint37').replaceChildren((errors?'Верно '+(ranks.length-errors)+' из '+ranks.length:'Идеально!')+' · ',total,' баллов')
+  cadetMotion.count(total,score,String,600)
+  $('clock37').textContent=fmt(seconds)
+ }
  summary()
  $('save37').textContent=roundId?'Сохраняем результат…':'Тренировка без рейтинга'
 

@@ -23,7 +23,7 @@
   if(!review)tick=setInterval(clock,80);
   next()
  }
- function hud(){pick('pts').textContent=review?correct+' верно':points+' очков';pick('chain').textContent='Серия '+combo+(combo>=5?'　×2':'')}
+ function hud(){cadetMotion.count(pick('pts'),review?correct:points,n=>n+(review?' верно':' очков'),250);pick('chain').textContent='Серия '+combo+(combo>=5?'　×2':'')}
  function clock(){
   const left=until-performance.now();if(left<=0){end();return}
   pick('clock').textContent=Math.ceil(left/1000)+' сек';d.querySelector('.meter div').style.width=left/450+'%'
