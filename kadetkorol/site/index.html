@@ -2452,7 +2452,7 @@ dialog::backdrop{background:#000c!important}
 #deck .paper .field input:focus{box-shadow:none}
 #front .list-row:active,#deck .choose .list-row:active{opacity:.7}
 @media(min-width:801px) and (max-width:980px){#front .paper{padding:30px 26px}.swap{font-size:12px!important}}
-/* Ratings belong to the profile. Game boards use the available width. */
+/* V41 — Рейтинги в играх и в общей таблице */
 #flagsPage .flagShell{grid-template-columns:minmax(0,1fr);max-width:780px;margin:auto}
 #arena37 .shell37{display:block;width:min(100%,1000px)}
 #deck #openRatings{display:flex;justify-content:space-between;align-items:center;width:100%;margin:16px 0;padding:14px 16px;font:700 16px var(--face);background:#202020;color:#fff;border:1px solid #494949;border-radius:6px;cursor:pointer}
@@ -2472,6 +2472,21 @@ dialog::backdrop{background:#000c!important}
 #ratings .myResult{background:#2b2b2b;font-weight:700}
 #ratings :focus-visible,#openRatings:focus-visible{outline:2px solid white;outline-offset:2px}
 #ratings [hidden]{display:none!important}
+.inlineTop table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(11px,2.7vw,15px)}
+.inlineTop :is(td,th){padding:10px 4px;border-bottom:1px solid #333;text-align:right}
+.inlineTop :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere;white-space:normal}
+.inlineTop th,.inlineTop p{color:#bbb}
+.inlineTop .myResult{background:#2b2b2b;font-weight:700}
+
+.inlineTop{box-sizing:border-box;margin:24px auto 10px;width:min(100%,760px);background:#151515;border:1px solid #393939;border-radius:8px;padding:clamp(10px,2vw,22px);font:14px/1.45 var(--face);color:white;text-align:left}
+.inlineTop header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px}
+.inlineTop header strong{font:700 clamp(20px,3vw,26px)/1.2 var(--display);text-transform:uppercase}
+.inlineTop header small{display:block;color:#bbb;margin-top:5px;font:13px/1.4 var(--face)}
+.inlineTop p{margin:12px 0 0;font-size:12px}
+.inlineTop button,#arena37 .inlineTop button{min-width:42px;min-height:42px;border-radius:6px;border:1px solid #555;background:#232323;color:white;font-size:21px;padding:0;cursor:pointer}
+.inlineTop [hidden]{display:none!important}
+@media(max-width:480px){.rail .platform-links{gap:clamp(10px,3.8vw,18px)}.rail .platform-links button{font-size:clamp(12px,3.65vw,14px)}.logged-in .rail{padding-inline:12px}}
+@media(min-width:1150px){#arena37 .shell37{width:min(100%,1410px);display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,420px);gap:20px;align-items:center}#arena37 .inlineTop{margin:0;padding:14px}}
 </style>
 </head>
 <body>
@@ -2484,7 +2499,7 @@ dialog::backdrop{background:#000c!important}
         <path d="m10 28 11 7 11-7M15 35l6 4 6-4"/>
       </svg>
     </button>
-    <div class="platform-links"><button id="navModes">Игры</button><button id="navProfile">Профиль</button></div>
+    <div class="platform-links"><button id="navModes">Игры</button><button id="navRatings" type="button" aria-haspopup="dialog" aria-controls="ratings">Рейтинг</button><button id="navProfile">Профиль</button></div>
     <button id="trial" type="button" aria-haspopup="dialog"><i><svg class="line-play" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M7 4.5L19 12 7 19.5Z" fill="currentColor"/></svg></i>Пробный блиц</button>
   </div>
 </nav>
@@ -2529,7 +2544,7 @@ dialog::backdrop{background:#000c!important}
       </div>
     </section>
   </div>
-<section id="flagsPage" class="platform-page" hidden><div class="flagHero"><p class="hero-kicker">ГЕОГРАФИЯ</p><h1>Флаги мира</h1><p>Открой мир. Проверь знания. Побей свой рекорд.</p></div><div class="flagShell"><main class="flagPanel"><div id="flagSetup"><h2>Выбери испытание</h2><label>Регион <select id="flagRegion"><option value="all">Весь мир</option><option value="EU">Европа</option><option value="AS">Азия</option><option value="AF">Африка</option><option value="NA">Северная Америка</option><option value="SA">Южная Америка</option><option value="OC">Океания</option></select></label><p id="regionNote" aria-live="polite"></p><div class="flagModes"><button id="flagByCountry">Найди флаг <small>Страна → изображение</small></button><button id="flagByImage">Назови страну <small>Изображение → страна</small></button></div><button id="flagPractice">Тренировка без рейтинга</button></div><p id="flagStats" aria-live="polite"></p><progress id="flagProgress" max="20" value="0"></progress><h2 id="flagQuestion"></h2><div id="flagOptions"></div><p id="flagFeedback" aria-live="polite"></p><button id="flagExit">← В каталог</button></main></div></section><section id="accountBar" class="account-bar" data-nosnippet hidden aria-label="Профиль игрока">
+<section id="flagsPage" class="platform-page" hidden><div class="flagHero"><p class="hero-kicker">ГЕОГРАФИЯ</p><h1>Флаги мира</h1><p>Открой мир. Проверь знания. Побей свой рекорд.</p></div><div class="flagShell"><main class="flagPanel"><div id="flagSetup"><h2>Выбери испытание</h2><label>Регион <select id="flagRegion"><option value="all">Весь мир</option><option value="EU">Европа</option><option value="AS">Азия</option><option value="AF">Африка</option><option value="NA">Северная Америка</option><option value="SA">Южная Америка</option><option value="OC">Океания</option></select></label><p id="regionNote" aria-live="polite"></p><div class="flagModes"><button id="flagByCountry">Найди флаг <small>Страна → изображение</small></button><button id="flagByImage">Назови страну <small>Изображение → страна</small></button></div><button id="flagPractice">Тренировка без рейтинга</button></div><p id="flagStats" aria-live="polite"></p><progress id="flagProgress" max="20" value="0"></progress><h2 id="flagQuestion"></h2><div id="flagOptions"></div><p id="flagFeedback" aria-live="polite"></p><button id="flagExit">← В каталог</button></main><section class="inlineTop" id="flagsTop"></section></div></section><section id="accountBar" class="account-bar" data-nosnippet hidden aria-label="Профиль игрока">
   <div id="authUser" hidden>
     <div class="kk-profile-main">
       <div id="profileAvatar" class="kk-avatar big" aria-hidden="true"></div>
@@ -2569,7 +2584,7 @@ dialog::backdrop{background:#000c!important}
     <tbody id="leaders"></tbody>
   </table>
   <p id="ratingStatus" role="status"></p>
-  <button type="button" id="refreshRatings">Обновить</button>
+  <button type="button" id="refreshRatings" data-refresh>Обновить</button>
 </dialog>
 <section id="branchSelect" class="choose" hidden aria-label="Выбор рода войск">
   <button class="backlink" id="toGames">← Все игры</button>
@@ -2613,6 +2628,7 @@ dialog::backdrop{background:#000c!important}
   <button id="study" aria-pressed="false">📖 ИЗУЧИТЬ ЗВАНИЯ</button>
 </div>
 <p id="study-info" hidden></p>
+<section class="inlineTop" id="speedTop"></section>
 </section>
 <section id="battlePanel" class="battle-panel" hidden aria-label="Баттлы по погонам">
   <div class="battle-heading"><span class="battle-kicker">ПОГОНЫ</span><h2>БАТТЛЫ</h2><p>Кто быстрее и без ошибок узнает все 20 погон?</p></div>
@@ -2709,7 +2725,7 @@ function selectMode(value,force=false){
  $('modeEasy').setAttribute('aria-pressed',String(mode==='easy'));$('modeHard').setAttribute('aria-pressed',String(mode==='hard'));
  $('modeDescription').textContent='';
  $('question').textContent='Нажми «Начать игру»';msg('100 баллов с первой попытки, 50 со второй.');
- setLayout(randomSeed());if(mode==='order'){msg('Перетащи погоны или нажми на два погона, чтобы поменять их местами.');}stats();setControls();renderProfile();showRecord();
+ setLayout(randomSeed());if(mode==='order'){msg('Перетащи погоны или нажми на два погона, чтобы поменять их местами.');}stats();setControls();renderProfile();showRecord();if(!$('gameScreen').hidden)gameTop('speedTop',mode);
 }
 function renderProfile(){
  const rec=profile?.[mode];
@@ -2750,19 +2766,9 @@ async function showRecord(){
  }finally{if(current())recordLoading=false}
 }
 
-// The profile filters are independent of the current game and service branch.
-(()=>{
- const dialog=$('ratings'), kind=$('ratingMode'), branch=$('ratingBranch');
- const table=$('scoreTable'),body=$('leaders'),status=$('ratingStatus'),refresh=$('refreshRatings');
- let request=0;
- async function loadRatings(){
-  const id=++request, choice=kind.value, flags=choice==='flags';
-  $('branchFilter').hidden=$('errorsHeader').hidden=flags;
-  table.hidden=true;
-  body.replaceChildren();
-  status.textContent='Загружаем результаты…';
-  refresh.disabled=true;
-  try{
+// Each view owns its request so changing filters cannot overwrite another board.
+async function ratingRows(choice,branch){
+ const flags=choice==='flags';
    let rows;
    if(flags){
     const data=await timeout37(flagRPC('ka_flags_top'));
@@ -2774,9 +2780,11 @@ async function showRecord(){
        seen.add(key);return true;
       }).slice(0,10);
    }else{
-    rows=(await timeout37(api('leaderboard',{mode:choice,branch:branch.value}))).records;
+    rows=(await timeout37(api('leaderboard',{mode:choice,branch}))).records;
    }
-   if(id!==request||!dialog.open)return;
+   return rows;
+}
+function renderRatingRows(body,rows,flags){
    rows.forEach((r,i)=>{
     const row=body.insertRow(),values=[i+1,r.name,flags?r.score+'/20':r.score,fmt(r.seconds)];
     if(!flags)values.push(r.errors??'—');
@@ -2786,29 +2794,71 @@ async function showRecord(){
     player.title=player.dataset.kkName=r.name;
     if(r.admin===true)player.append(adminCheck());
    });
-   table.hidden=!rows.length;
-   status.textContent=rows.length?'При равных баллах выше тот, кто справился быстрее.':'В этом режиме пока нет результатов.';
+   if(!rows.length){
+    const empty=body.insertRow().insertCell();
+    empty.colSpan=flags?4:5;
+    empty.style.textAlign='center';
+    empty.textContent='В этом режиме пока нет результатов.';
+   }
    window.KA35?.styleRows(body);
-  }catch{
-   if(id===request)status.textContent='Не удалось загрузить результаты. Попробуй обновить таблицу.';
-  }finally{if(id===request)refresh.disabled=false}
+}
+const ratingRequests=new WeakMap();
+async function fillRating(root,choice,branch){
+ const token={};
+ ratingRequests.set(root,token);
+ const table=root.querySelector('table'),body=table.tBodies[0],status=root.querySelector('[role=status]'),refresh=root.querySelector('[data-refresh]');
+ table.tHead.rows[0].cells[4].hidden=choice==='flags';
+ table.hidden=true;
+ body.replaceChildren();
+ status.textContent='Загружаем результаты…';
+ refresh.disabled=true;
+ try{
+  const rows=await ratingRows(choice,branch);
+  if(ratingRequests.get(root)!==token)return;
+  renderRatingRows(body,rows,choice==='flags');
+  table.hidden=false;
+  status.textContent=rows.length?'При равных баллах выше тот, кто справился быстрее.':'';
+ }catch{
+  if(ratingRequests.get(root)===token)status.textContent='Не удалось загрузить результаты. Попробуй обновить таблицу.';
+ }finally{if(ratingRequests.get(root)===token)refresh.disabled=false}
+}
+function gameTop(id,choice){
+ const root=$(id),branch=serviceBranch;
+ if(!root.querySelector('table')){
+  root.innerHTML='<header><div><strong>Таблица лидеров</strong><small></small></div><button type="button" data-refresh aria-label="Обновить рейтинг">↻</button></header><p role="status"></p>';
+  const table=$('scoreTable').cloneNode(true);
+  table.querySelector('tbody').replaceChildren();
+  table.removeAttribute('id');
+  table.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+  root.insertBefore(table,root.lastElementChild);
  }
- $('openRatings').onclick=()=>{
-  kind.value=mode;
+ const title={easy:'Лёгкий',hard:'Сложный',order:'По порядку'};
+ root.querySelector('small').textContent=choice==='flags'?'Флаги мира · Топ-10':(branch==='navy'?'ВМФ':'Сухопутные войска')+' · '+title[choice]+' · Топ-10';
+ root.querySelector('[data-refresh]').onclick=()=>fillRating(root,choice,branch);
+ fillRating(root,choice,branch);
+}
+(()=>{
+ const dialog=$('ratings'),kind=$('ratingMode'),branch=$('ratingBranch');
+ function load(){
+  $('branchFilter').hidden=kind.value==='flags';
+  fillRating(dialog,kind.value,branch.value);
+ }
+ $('navRatings').onclick=$('openRatings').onclick=()=>{
+  kind.value=$('flagsPage').hidden?mode:'flags';
   branch.value=serviceBranch;
   dialog.showModal();
-  loadRatings();
+  load();
  };
  $('closeRatings').onclick=()=>dialog.close();
- dialog.onclose=()=>{request++;body.replaceChildren()};
- kind.onchange=branch.onchange=refresh.onclick=loadRatings;
+ dialog.onclose=()=>{ratingRequests.delete(dialog);$('leaders').replaceChildren()};
+ kind.onchange=branch.onchange=$('refreshRatings').onclick=load;
 })();
 async function authenticate(kind){if(busy||playing||!$('authForm').reportValidity())return;busy=true;setControls();$('authStatus').textContent='';try{const data=await api(kind,{login:$('login').value.trim(),password:$('password').value});$('password').value='';setUser(data.user);$('authStatus').textContent=kind==='register'?'Аккаунт создан.':'Вход выполнен.';await showRecord()}catch(e){$('authStatus').textContent=e.message}finally{busy=false;setControls()}}
 $('logout').onclick=async()=>{if(playing||battleRunning||busy)return;busy=true;setControls();try{await api('logout',{});$('gameScreen').hidden=true;$('battlePanel').hidden=true;$('ranksPanel').hidden=false;setUser(null);$('authStatus').textContent='Ты вышел из аккаунта.'}catch(e){$('authStatus').textContent=e.message}finally{busy=false;setControls();showRecord()}};
 async function finish(){busy=true;clearTimeout(feedbackTimer);hideNames();$('start').classList.remove('stop');playing=false;setControls();$('study-info').textContent='Можно снова открыть справочник и повторить звания.';clearInterval(timer);seconds=Math.floor((Date.now()-startedAt)/1000);locked=true;let max=ranks.length*100; $('question').textContent='ИГРА ЗАВЕРШЕНА';msg('Игра завершена','#e8cc80');$('result').hidden=false;
  const display=()=>{$('result').innerHTML=`<h2>🏆 Результат · ${mode==='hard'?'сложный':'лёгкий'}</h2>${mode==='hard'?'<b>'+layoutSeed+'</b><br>':''}Баллы: <b>${score} / ${max}</b><br>Время: <b>${fmt(seconds)}</b><br>Ошибки: <b>${errors}</b><br>Набрано от максимума: <b>${Math.round(score/max*100)}%</b><p id="save-status" aria-live="polite"></p>`};display();
  if(roundId){$('save-status').textContent='Сохраняем результат…';try{const data=await api('finish',{id:roundId,answers:serverQuestions?serverQuestions.map(q=>answers[questions.indexOf(q)]):answers,mode,branch:serviceBranch,count:ranks.length});({score,seconds,errors}=data.result);display();$('save-status').textContent=data.improved?'Личный рекорд сохранён!':'Раунд завершён.';recordEpoch++;recordLoading=false;roundId=null}catch(e){$('save-status').textContent='Не удалось подтвердить сохранение: '+e.message}}else{$('save-status').textContent='Тренировка без аккаунта. Войди перед новым раундом, чтобы попасть в рейтинг.'}
- $('start').textContent='ИГРАТЬ ЕЩЁ РАЗ';busy=false;setControls();stats();await showRecord();}
+ $('start').textContent='ИГРАТЬ ЕЩЁ РАЗ';busy=false;setControls();stats();gameTop('speedTop',mode);await showRecord();}
 let adminEpoch=0,adminAllowed=false;
 async function refreshAdminAccess(){
  const epoch=++adminEpoch;
@@ -2834,7 +2884,7 @@ $('modeOrder').onclick=()=>selectMode('order');$('modeEasy').onclick=()=>selectM
 
 <script>
 (()=>{const menu=$('mainMenu'),game=$('gameScreen'),ranksPanel=$('ranksPanel'),battlePanel=$('battlePanel');function pickBranch(branch){if(busy||playing||battleRunning)return;serviceBranch=branch;document.body.classList.toggle('navy-active',branch==='navy');ranks=branch==='navy'?navyRanks:armyRanks;profile=null;$('branchSelect').hidden=true;$('mainMenu').hidden=false;$('branchMenuTitle').textContent=branch==='navy'?'ВОЕННО-МОРСКОЙ ФЛОТ':'СУХОПУТНЫЕ ВОЙСКА';$('changeBranch').textContent='← Сменить род войск';$('modeStatus').textContent='Подключение рейтинга…';$('modeStatus').hidden=false;selectMode(mode,true);}
-$('chooseArmy').addEventListener('click',()=>pickBranch('army'));$('chooseNavy').addEventListener('click',()=>pickBranch('navy'));$('changeBranch').addEventListener('click',()=>{if(busy||playing||battleRunning)return;$('mainMenu').hidden=true;$('branchSelect').hidden=false});$('openRanks').addEventListener('click',()=>{if(mode==='order')selectMode('easy',true);battlePanel.hidden=true;ranksPanel.hidden=false;menu.hidden=true;game.hidden=false;if(!recordLoading)showRecord();window.scrollTo({top:0,behavior:'smooth'})});$('openOrder').addEventListener('click',()=>{if(busy||playing||battleRunning)return;selectMode('order',true);orderStart()});$('openBattles').addEventListener('click',()=>{ranksPanel.hidden=true;battlePanel.hidden=false;menu.hidden=true;game.hidden=false;window.scrollTo({top:0,behavior:'smooth'})});$('backHome').addEventListener('click',()=>{if(busy||playing||battleRunning)return;game.hidden=true;menu.hidden=false;battlePanel.hidden=true;ranksPanel.hidden=false;window.scrollTo({top:0,behavior:'smooth'})})})();
+$('chooseArmy').addEventListener('click',()=>pickBranch('army'));$('chooseNavy').addEventListener('click',()=>pickBranch('navy'));$('changeBranch').addEventListener('click',()=>{if(busy||playing||battleRunning)return;$('mainMenu').hidden=true;$('branchSelect').hidden=false});$('openRanks').addEventListener('click',()=>{if(mode==='order')selectMode('easy',true);battlePanel.hidden=true;ranksPanel.hidden=false;menu.hidden=true;game.hidden=false;gameTop('speedTop',mode);if(!recordLoading)showRecord();window.scrollTo({top:0,behavior:'smooth'})});$('openOrder').addEventListener('click',()=>{if(busy||playing||battleRunning)return;selectMode('order',true);orderStart()});$('openBattles').addEventListener('click',()=>{ranksPanel.hidden=true;battlePanel.hidden=false;menu.hidden=true;game.hidden=false;window.scrollTo({top:0,behavior:'smooth'})});$('backHome').addEventListener('click',()=>{if(busy||playing||battleRunning)return;game.hidden=true;menu.hidden=false;battlePanel.hidden=true;ranksPanel.hidden=false;window.scrollTo({top:0,behavior:'smooth'})})})();
 // Live battles use Supabase Realtime Broadcast/Presence. No weapon-related mode remains.
 let battleChannel=null,battleRoom=null,battleRole=null,battleRunning=false,battleStartedAt=0,battleTick=null,battleOrder=[],battleIndex=0,battleErrors=0,battleOpponentDone=0,battleMyDone=0,battleOpponentName='Соперник',battleFinished=false,battleQueue=null,battleMyFinished=false,battleMyElapsed=0;
 const battlePlayerId=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));
@@ -2874,7 +2924,7 @@ function platformNavigate(page){if(busy||playing||battleRunning||window.KA35?.sa
 for(const [id,page] of [['navHome','home'],['navModes','modes'],['navProfile','profile'],['modesPlay','ranks']])$(id).onclick=()=>platformNavigate(page);
 </script>
 
-<script src="flags-data.js"></script><script src="flags.js?v=40"></script><script src="season.js?v=36"></script><script src="admin-v35.js?v=36"></script><script src="sprint.js?v=36"></script><script src="order.js?v=40"></script>
+<script src="flags-data.js"></script><script src="flags.js?v=41"></script><script src="season.js?v=36"></script><script src="admin-v35.js?v=36"></script><script src="sprint.js?v=36"></script><script src="order.js?v=41"></script>
 <script>
 /* V39 — интерфейс. Авторизацию и запись результатов выполняют штатные модули. */
 (() => {

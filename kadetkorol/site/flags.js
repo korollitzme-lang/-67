@@ -47,6 +47,7 @@ function flagReset() {
 }
 $("flagsPlay").onclick = () => {
   platformNavigate("flags");
+  gameTop("flagsTop","flags");
   flagReset();
 };
 $("flagExit").onclick = () => {
@@ -206,6 +207,7 @@ async function flagAnswer(code, b) {
       if (epoch !== flagEpoch) return;
       $("flagFeedback").textContent =
         `${d.score}/20 · Ошибки: ${20 - d.score} · ${d.seconds} сек. · +${d.xp} XP`;
+      gameTop("flagsTop","flags");
       loadXP();
     }
   } catch (e) {

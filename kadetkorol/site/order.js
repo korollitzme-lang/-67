@@ -7,7 +7,7 @@ orderUI.innerHTML=`<div class="shell37"><div class="game37">
 <div id="tiles37"></div>
 <div id="actions37"><button id="orderDone" hidden>✓　ГОТОВО</button><button id="again37" hidden>Ещё раз</button><button id="restart37" hidden>↻ Начать заново</button></div>
 <div id="out37" hidden><div id="save37" role="status"></div><details id="corrections37"><summary>Разбор ошибок</summary><div id="mistakes37"></div></details></div></div>
-</div>`
+<section id="orderTop" class="inlineTop"></section></div>`
 document.body.append(orderUI)
 let generation37=0,chosen37=null,history37=[],pointer37=null
 const board37=$('tiles37')
@@ -82,7 +82,7 @@ async function orderStart(){
  $('corrections37').open=false
  board37.replaceChildren()
  if(!orderUI.open)orderUI.showModal()
- orderUI.scrollTop=0
+ orderUI.scrollTop=0;gameTop('orderTop','order')
  try{
   const d=await timeout37(api('start',{mode:'order',branch:serviceBranch,count:ranks.length}))
   if(token!==generation37)return
@@ -131,5 +131,5 @@ $('orderDone').onclick=async()=>{
   if(![d.result.score,d.result.errors,d.result.seconds].every(Number.isFinite))throw Error()
   ;({score,errors,seconds}=d.result);summary();$('save37').textContent='Результат сохранён'
  }catch{if(token!==generation37)return;$('save37').textContent='Сервер не подтвердил результат'}
- busy=false;roundId=null;setControls();$('again37').hidden=false;showRecord()
+ busy=false;roundId=null;setControls();$('again37').hidden=false;showRecord();gameTop('orderTop','order')
 }
