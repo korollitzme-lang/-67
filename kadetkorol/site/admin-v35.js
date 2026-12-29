@@ -1,4 +1,4 @@
-/* Кадет Король • v35. Административные записи подтверждает сервер. */
+/* Путь в кадеты • v35. Административные записи подтверждает сервер. */
 (() => {
   "use strict";
   const panel = $("adminPanel"),
@@ -163,7 +163,7 @@
   panel.innerHTML = `
     <header class="kk-head">
       <div class="kk-emblem">${icon("shield")}</div>
-      <div><small>КАДЕТ КОРОЛЬ</small><h2 id="kkTitle">Панель администратора</h2></div>
+      <div><small>ПУТЬ В КАДЕТЫ</small><h2 id="kkTitle">Панель администратора</h2></div>
       <button id="adminClose" class="kk-icon" title="Закрыть панель" aria-label="Закрыть панель">${icon("cross")}</button>
     </header>
     <div class="kk-tabs" role="group" aria-label="Разделы управления">
